@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>משחק סביבון לחנוכה</title>
+<link href="../fonts/heebo.css" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#0a1433; --bg2:#050a1f; --gold:#f4c95d; --gold2:#d89b2b; --gold-deep:#a8701a;
+    --text:#f4f1e8; --muted:#a9b3d1; --card:rgba(255,255,255,.06); --line:rgba(244,201,93,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Heebo',sans-serif;color:var(--text);background:radial-gradient(ellipse at 50% 30%,#13245a 0%,var(--bg1) 45%,var(--bg2) 100%);min-height:100vh;overflow-x:hidden}
+  button,input{font-family:'Heebo',sans-serif}
+
+  /* bokeh */
+  .bokeh{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .bokeh span{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,206,110,.55) 0%,rgba(255,190,80,.18) 45%,rgba(255,180,60,0) 70%);filter:blur(2px);animation:float linear infinite}
+  @keyframes float{0%{transform:translateY(0) scale(1);opacity:.0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(-60px) scale(1.08);opacity:0}}
+
+  .app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px}
+  header h1{font-size:clamp(1.3rem,2.6vw,2rem);font-weight:800;letter-spacing:.5px;color:var(--gold);text-shadow:0 2px 18px rgba(244,201,93,.35)}
+  .btn{border:none;cursor:pointer;border-radius:16px;font-weight:800;transition:transform .15s,box-shadow .2s,opacity .2s}
+  .btn:active{transform:scale(.97)}
+  .btn-ghost{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line);padding:12px 20px;font-size:1.05rem;display:inline-flex;align-items:center;gap:8px}
+  .btn-ghost:hover{background:rgba(255,255,255,.14)}
+  .btn-ghost svg{width:20px;height:20px}
+  .btn-gold{background:linear-gradient(180deg,#ffe08a,var(--gold) 40%,var(--gold2));color:#3a2304;box-shadow:0 8px 30px rgba(244,190,80,.35),inset 0 -3px 0 rgba(0,0,0,.18)}
+  .btn-gold:hover{box-shadow:0 10px 40px rgba(244,190,80,.55),inset 0 -3px 0 rgba(0,0,0,.18)}
+  .btn-gold:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+  main{flex:1;display:grid;grid-template-columns:300px 1fr;gap:22px;padding:0 24px 24px}
+  .board{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;backdrop-filter:blur(6px);align-self:start}
+  .board h2{font-size:1.15rem;font-weight:700;color:var(--muted);margin-bottom:12px}
+  .players{display:flex;flex-direction:column;gap:10px}
+  .player{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:2px solid transparent;transition:all .3s}
+  .player .nm{font-size:1.25rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player .ct{display:flex;align-items:center;gap:8px;font-size:1.5rem;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+  .player .ct svg{width:28px;height:28px;flex:none}
+  .player.active{border-color:var(--gold);background:linear-gradient(90deg,rgba(244,201,93,.22),rgba(244,201,93,.06));box-shadow:0 0 24px rgba(244,201,93,.25);transform:scale(1.03)}
+  .player.active .nm{color:#fff}
+  .player.out{opacity:.35}
+  .player.out .nm{text-decoration:line-through}
+  .bump{animation:bump .35s}
+  @keyframes bump{50%{transform:scale(1.25)}}
+
+  .stage{position:relative;display:flex;flex-direction:column;align-items:center;min-height:520px}
+  .turn{font-size:clamp(1.3rem,2.6vw,2rem);font-weight:700;text-align:center;min-height:2.6rem}
+  .turn b{color:var(--gold)}
+  .canvas-wrap{position:relative;width:100%;flex:1;min-height:360px}
+  #three{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .result{position:absolute;top:8%;left:50%;transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;transition:all .45s cubic-bezier(.2,1.4,.4,1)}
+  .result.show{opacity:1;transform:translateX(-50%) scale(1)}
+  .result .letter{font-size:clamp(4rem,9vw,7rem);font-weight:900;line-height:1;background:linear-gradient(180deg,#fff1b8,var(--gold) 45%,var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 20px rgba(244,201,93,.5))}
+  .result .meaning{font-size:clamp(1.1rem,2vw,1.5rem);font-weight:700;margin-top:4px;background:rgba(5,10,31,.65);padding:6px 16px;border-radius:12px}
+
+  .bottom{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:8px}
+  .pot{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 22px}
+  .pot .lbl{font-size:1.1rem;color:var(--muted);font-weight:700}
+  .pot .num{font-size:2rem;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+  .pot svg{width:40px;height:40px}
+  #spin{font-size:clamp(1.5rem,3vw,2.1rem);padding:16px 54px}
+  .msg{margin-top:12px;font-size:1.15rem;color:var(--muted);text-align:center;min-height:1.6rem}
+
+  /* coin flying */
+  .fly{position:fixed;width:30px;height:30px;z-index:50;pointer-events:none}
+
+  /* setup / winner overlay */
+  .overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(3,7,22,.72);backdrop-filter:blur(6px);padding:16px}
+  .overlay.hidden{display:none}
+  .panel{width:min(520px,100%);background:linear-gradient(180deg,#14214d,#0b1435);border:1px solid var(--line);border-radius:26px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.5);max-height:92vh;overflow:auto}
+  .panel h2{font-size:1.8rem;font-weight:900;color:var(--gold);margin-bottom:6px}
+  .panel p{color:var(--muted);font-size:1.05rem;margin-bottom:18px}
+  .names{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .name-row{display:flex;gap:8px}
+  .name-row input{flex:1;font-size:1.2rem;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);outline:none}
+  .name-row input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,201,93,.2)}
+  .icon-x{width:48px;flex:none;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--muted);cursor:pointer;display:grid;place-items:center}
+  .icon-x:hover{color:#fff;background:rgba(255,255,255,.12)}
+  .icon-x svg{width:20px;height:20px}
+  .rules{font-size:1rem;color:var(--muted);line-height:1.7;margin:14px 0 20px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.04)}
+  .rules b{color:var(--gold)}
+  .panel .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .panel .btn-gold{font-size:1.4rem;padding:14px 34px;flex:1}
+  .err{color:#ff9b8a;font-size:1rem;min-height:1.4rem;margin-bottom:8px}
+  .win-title{font-size:2.4rem!important;text-align:center}
+  .win-name{font-size:3rem;font-weight:900;text-align:center;margin:10px 0 20px;background:linear-gradient(180deg,#fff1b8,var(--gold) 45%,var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  @media (max-width:860px){
+    main{grid-template-columns:1fr;padding:0 14px 18px;gap:14px}
+    header{padding:12px 14px}
+    .board{order:2}
+    .stage{order:1;min-height:440px}
+    .canvas-wrap{min-height:300px}
+    .players{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .player{padding:10px 12px}
+    .player .nm{font-size:1.05rem}
+    .player .ct{font-size:1.2rem}
+    .player .ct svg{width:22px;height:22px}
+    .btn-ghost span{display:none}
+    .bottom{gap:14px}
+    #spin{padding:14px 40px}
+  }
+</style>
+</head>
+<body>
+<div class="bokeh" id="bokeh"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <radialGradient id="cg" cx="38%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#f4c95d"/><stop offset="1" stop-color="#b47a1c"/>
+    </radialGradient>
+    <symbol id="coin" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="url(#cg)" stroke="#8a5a10" stroke-width="1.5"/>
+      <circle cx="20" cy="20" r="13" fill="none" stroke="#a8701a" stroke-width="1.2" opacity=".7"/>
+      <path d="M20 11 l2.4 5.6 6 .5 -4.6 4 1.4 5.9 -5.2 -3.2 -5.2 3.2 1.4 -5.9 -4.6 -4 6 -.5z" fill="#c8901f" opacity=".75"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header>
+    <h1>משחק סביבון</h1>
+    <button class="btn btn-ghost" id="newGame">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      <span>משחק חדש</span>
+    </button>
+  </header>
+
+  <main>
+    <aside class="board">
+      <h2>לוח ניקוד</h2>
+      <div class="players" id="players"></div>
+    </aside>
+
+    <section class="stage">
+      <div class="turn" id="turn"></div>
+      <div class="canvas-wrap" id="wrap">
+        <canvas id="three"></canvas>
+        <div class="result" id="result"><div class="letter" id="rLetter"></div><div class="meaning" id="rMeaning"></div></div>
+      </div>
+      <div class="bottom">
+        <div class="pot" id="pot">
+          <svg><use href="#coin"/></svg>
+          <span class="lbl">בקופה</span>
+          <span class="num" id="potNum">0</span>
+        </div>
+        <button class="btn btn-gold" id="spin" disabled>סובבו!</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </section>
+  </main>
+</div>
+
+<!-- setup -->
+<div class="overlay" id="setup">
+  <div class="panel">
+    <h2>מי משחק?</h2>
+    <p>הקלידו 2 עד 8 משתתפים. כל אחד מתחיל עם 10 מטבעות, ובקופה יש 5.</p>
+    <div class="names" id="names"></div>
+    <div class="err" id="err"></div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="addName">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        הוספת משתתף
+      </button>
+    </div>
+    <div class="rules">
+      <b>נ</b> נס: לא קורה כלום &nbsp;·&nbsp; <b>ג</b> גדול: לוקחים את כל הקופה<br>
+      <b>ה</b> היה: לוקחים חצי מהקופה &nbsp;·&nbsp; <b>פ</b> פה: שמים מטבע בקופה<br>
+      כשהקופה מתרוקנת, כל אחד שם בה מטבע.
+    </div>
+    <div class="actions"><button class="btn btn-gold" id="start">יאללה, מתחילים!</button></div>
+  </div>
+</div>
+
+<!-- winner -->
+<div class="overlay hidden" id="winner">
+  <div class="panel">
+    <h2 class="win-title">יש לנו מנצח!</h2>
+    <div class="win-name" id="winName"></div>
+    <div class="actions"><button class="btn btn-gold" id="again">משחק חדש</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  /* ---------- bokeh ---------- */
+  const bk = $('bokeh');
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement('span');
+    const size = 40 + Math.random() * 140;
+    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${9+Math.random()*12}s;animation-delay:${-Math.random()*20}s;opacity:${.3+Math.random()*.6}`;
+    bk.appendChild(s);
+  }
+
+  /* ---------- audio ---------- */
+  let ac = null;
+  const audio = () => { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
+
+  function spinSound(dur) {
+    const a = audio(), t = a.currentTime;
+    const len = Math.floor(a.sampleRate * dur);
+    const buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(); src.buffer = buf;
+    const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(1800, t); bp.frequency.exponentialRampToValueAtTime(260, t + dur);
+    const g = a.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .15);
+    g.gain.setValueAtTime(.09, t + dur * .55); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    // gentle wobble flutter
+    const lfo = a.createOscillator(), lg = a.createGain();
+    lfo.frequency.setValueAtTime(22, t); lfo.frequency.exponentialRampToValueAtTime(3, t + dur);
+    lg.gain.value = .035; lfo.connect(lg); lg.connect(g.gain);
+    src.connect(bp); bp.connect(g); g.connect(a.destination);
+    src.start(t); lfo.start(t); src.stop(t + dur); lfo.stop(t + dur);
+  }
+  function tok() {
+    const a = audio(), t = a.currentTime;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(140, t + .09);
+    g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .14);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .16);
+  }
+  function ching() {
+    const a = audio(), t = a.currentTime;
+    [2093, 3136, 4186].forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.value = f * (1 + (Math.random() - .5) * .02);
+      g.gain.setValueAtTime(.07 / (i + 1), t); g.gain.exponentialRampToValueAtTime(.0005, t + .35);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .4);
+    });
+  }
+
+  /* ---------- three.js scene ---------- */
+  const canvas = $('three'), wrap = $('wrap');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
+  camera.position.set(0, 2.9, 7.2); camera.lookAt(0, 1.15, 0);
+
+  scene.add(new THREE.HemisphereLight(0xcfd9ff, 0x2a1a08, .55));
+  const key = new THREE.DirectionalLight(0xfff0d6, 1.35);
+  key.position.set(-3, 6, 4); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6;
+  Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 20 });
+  scene.add(key);
+  const rim = new THREE.PointLight(0xffc870, .7, 12); rim.position.set(3, 3, -2); scene.add(rim);
+
+  // table
+  const table = new THREE.Mesh(new THREE.CircleGeometry(4.2, 64), new THREE.MeshStandardMaterial({ color: 0x0d1838, roughness: .85, transparent: true, opacity: .55 }));
+  table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
+  const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: .45 }));
+  shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = .001; shadowPlane.receiveShadow = true; scene.add(shadowPlane);
+
+  function woodCanvas(w, h, seed) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#9a5a2a'); g.addColorStop(.5, '#b8733a'); g.addColorStop(1, '#8a4e22');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    let r = seed || 1; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 70; i++) {
+      const y0 = rnd() * h, amp = 4 + rnd() * 14, f = .004 + rnd() * .01;
+      x.strokeStyle = `rgba(${rnd() < .5 ? '70,35,12' : '210,150,90'},${.08 + rnd() * .18})`;
+      x.lineWidth = .8 + rnd() * 2.4; x.beginPath();
+      for (let px = 0; px <= w; px += 6) { const py = y0 + Math.sin(px * f + i) * amp; px ? x.lineTo(px, py) : x.moveTo(px, py); }
+      x.stroke();
+    }
+    // varnish sheen
+    const s = x.createLinearGradient(0, 0, 0, h);
+    s.addColorStop(0, 'rgba(255,230,190,.10)'); s.addColorStop(.5, 'rgba(255,255,255,0)'); s.addColorStop(1, 'rgba(0,0,0,.12)');
+    x.fillStyle = s; x.fillRect(0, 0, w, h);
+    return c;
+  }
+  function tex(c) { const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }
+
+  function letterTexture(ch, seed) {
+    const S = 512, c = woodCanvas(S, S, seed), x = c.getContext('2d');
+    // bevel frame
+    x.strokeStyle = 'rgba(40,18,4,.35)'; x.lineWidth = 18; x.strokeRect(9, 9, S - 18, S - 18);
+    x.strokeStyle = 'rgba(255,220,170,.18)'; x.lineWidth = 4; x.strokeRect(22, 22, S - 44, S - 44);
+    x.font = '900 330px Heebo'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const cy = S / 2 + 16;
+    // engraved groove
+    x.fillStyle = 'rgba(30,12,2,.75)'; x.fillText(ch, S / 2 + 5, cy + 7);
+    const g = x.createLinearGradient(0, 100, 0, 420);
+    g.addColorStop(0, '#fff4c2'); g.addColorStop(.35, '#f4c95d'); g.addColorStop(.7, '#d0921f'); g.addColorStop(1, '#8d5c10');
+    x.fillStyle = g; x.fillText(ch, S / 2, cy);
+    x.lineWidth = 3; x.strokeStyle = 'rgba(110,70,10,.8)'; x.strokeText(ch, S / 2, cy);
+    return tex(c);
+  }
+
+  const LETTERS = {
+    'נ': { name: 'נס', text: 'לא קורה כלום', rot: 0 },
+    'ג': { name: 'גדול', text: 'לוקחים את כל הקופה', rot: -Math.PI / 2 },
+    'ה': { name: 'היה', text: 'לוקחים חצי מהקופה', rot: Math.PI },
+    'פ': { name: 'פה', text: 'שמים מטבע בקופה', rot: Math.PI / 2 }
+  };
+
+  const tilt = new THREE.Group(), spinG = new THREE.Group();
+  tilt.add(spinG); scene.add(tilt);
+
+  async function buildDreidel() {
+    try { await document.fonts.load('900 100px Heebo'); } catch (e) {}
+    const woodTex = tex(woodCanvas(512, 512, 7));
+    const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: .32, metalness: .05 });
+    const side = ch => new THREE.MeshStandardMaterial({ map: letterTexture(ch, ch.charCodeAt(0)), roughness: .3, metalness: .08 });
+    // order: +x, -x, +y, -y, +z, -z
+    const mats = [side('ג'), side('פ'), woodMat, woodMat, side('נ'), side('ה')];
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), mats);
+    body.position.y = 1.4; body.castShadow = true;
+
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(.7778, .85, 4, 1), woodMat);
+    cone.rotation.x = Math.PI; cone.rotation.y = Math.PI / 4;
+    cone.position.y = .425; cone.castShadow = true;
+    cone.material = woodMat.clone(); cone.material.flatShading = true;
+
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(.05, 16, 12), woodMat);
+    tip.position.y = .03;
+
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(.1, .13, .75, 24), woodMat);
+    handle.position.y = 1.95 + .375; handle.castShadow = true;
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(.15, 24, 16), woodMat);
+    knob.position.y = 2.78; knob.castShadow = true;
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0xf4c95d, metalness: .9, roughness: .25 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.14, .025, 12, 32), ringMat);
+    ring.rotation.x = Math.PI / 2; ring.position.y = 2.0;
+
+    spinG.add(body, cone, tip, handle, knob, ring);
+    spinG.rotation.y = .35;
+  }
+
+  function resize() {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // keep dreidel fully visible on narrow screens
+    camera.fov = w / h < .9 ? 32 * (1.05 / (w / h)) ** .6 : 32;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(wrap);
+
+  let spinning = null, idleT = 0;
+  function animate(now) {
+    requestAnimationFrame(animate);
+    if (spinning) {
+      const s = spinning, p = Math.min(1, (now - s.t0) / s.dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      spinG.rotation.y = s.from + (s.to - s.from) * e;
+      // wobble: grows as it slows, then settles
+      const speed = 3 * Math.pow(1 - p, 2);              // derivative-ish
+      const amp = p < .62 ? .02 + .06 * (p / .62) ** 2 : .08 * Math.pow(1 - (p - .62) / .38, 1.6);
+      const prec = spinG.rotation.y * .35 + p * 9;
+      tilt.rotation.x = Math.sin(prec) * amp;
+      tilt.rotation.z = Math.cos(prec) * amp;
+      tilt.position.x = Math.sin(now / 260) * .04 * speed;
+      if (p >= 1) { tilt.rotation.set(0, 0, 0); tilt.position.set(0, 0, 0); const done = s.done; spinning = null; done(); }
+    } else {
+      idleT += .004; spinG.rotation.y += Math.sin(idleT) * .0008;
+    }
+    renderer.render(scene, camera);
+  }
+
+  function spinTo(letter) {
+    return new Promise(res => {
+      const from = spinG.rotation.y;
+      const target = LETTERS[letter].rot + (Math.random() - .5) * .22;
+      let to = target + Math.ceil((from - target) / (Math.PI * 2)) * Math.PI * 2;
+      to += Math.PI * 2 * (9 + Math.floor(Math.random() * 3));
+      const dur = 4200 + Math.random() * 700;
+      spinSound(dur / 1000);
+      spinning = { from, to, t0: performance.now(), dur, done: res };
+    });
+  }
+
+  /* ---------- game ---------- */
+  let players = [], pot = 0, turn = 0, busy = false;
+  const coinSVG = '<svg viewBox="0 0 40 40"><use href="#coin"/></svg>';
+
+  function renderBoard() {
+    $('players').innerHTML = players.map((p, i) =>
+      `<div class="player ${i === turn ? 'active' : ''} ${p.out ? 'out' : ''}" id="pl${i}">
+        <span class="nm">${esc(p.name)}</span>
+        <span class="ct">${coinSVG}<span id="c${i}">${p.coins}</span></span>
+      </div>`).join('');
+    $('potNum').textContent = pot;
+    const cur = players[turn];
+    $('turn').innerHTML = cur ? `התור של <b>${esc(cur.name)}</b>` : '';
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function setCount(i, v) { const el = i === 'pot' ? $('potNum') : $('c' + i); if (!el) return; el.textContent = v; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+  function centerOf(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+
+  // move n coins between pot and player i. dir: 'toPlayer' | 'toPot'
+  function flyCoins(i, n, dir) {
+    if (n <= 0) return Promise.resolve();
+    const potEl = $('pot').querySelector('svg'), plEl = $('pl' + i).querySelector('.ct svg');
+    const a = centerOf(dir === 'toPlayer' ? potEl : plEl), b = centerOf(dir === 'toPlayer' ? plEl : potEl);
+    const shown = Math.min(n, 14), per = n / shown;
+    let moved = 0;
+    const jobs = [];
+    for (let k = 0; k < shown; k++) {
+      jobs.push(new Promise(res => setTimeout(() => {
+        const c = document.createElement('div'); c.className = 'fly'; c.innerHTML = coinSVG;
+        document.body.appendChild(c);
+        const midX = (a.x + b.x) / 2 + (Math.random() - .5) * 60, midY = Math.min(a.y, b.y) - 90 - Math.random() * 60;
+        const anim = c.animate([
+          { transform: `translate(${a.x - 15}px,${a.y - 15}px) scale(.8) rotateY(0deg)` },
+          { transform: `translate(${midX - 15}px,${midY - 15}px) scale(1.25) rotateY(360deg)`, offset: .5 },
+          { transform: `translate(${b.x - 15}px,${b.y - 15}px) scale(.9) rotateY(720deg)` }
+        ], { duration: 650, easing: 'cubic-bezier(.45,.05,.4,1)' });
+        anim.onfinish = () => {
+          c.remove(); ching();
+          const step = Math.round(per * (k + 1)) - moved; moved += step;
+          if (dir === 'toPlayer') { pot -= step; players[i].coins += step; }
+          else { pot += step; players[i].coins -= step; }
+          setCount('pot', pot); setCount(i, players[i].coins);
+          res();
+        };
+      }, k * 90)));
+    }
+    return Promise.all(jobs);
+  }
+
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const active = () => players.map((p, i) => i).filter(i => !players[i].out);
+
+  async function anteAll() {
+    $('msg').textContent = 'הקופה ריקה, כל אחד שם מטבע אחד';
+    for (const i of active()) {
+      if (players[i].coins <= 0) { players[i].out = true; continue; }
+      await flyCoins(i, 1, 'toPot');
+    }
+    renderBoard();
+  }
+
+  async function doSpin() {
+    if (busy || !players.length) return;
+    busy = true; $('spin').disabled = true; $('msg').textContent = '';
+    $('result').classList.remove('show');
+    const letters = Object.keys(LETTERS);
+    const L = letters[Math.floor(Math.random() * 4)];
+    await spinTo(L);
+    tok();
+    const info = LETTERS[L];
+    $('rLetter').textContent = L;
+    $('rMeaning').textContent = `${info.name}: ${info.text}`;
+    $('result').classList.add('show');
+    await wait(700);
+
+    const p = players[turn];
+    if (L === 'ג') { await flyCoins(turn, pot, 'toPlayer'); }
+    else if (L === 'ה') { await flyCoins(turn, Math.ceil(pot / 2), 'toPlayer'); }
+    else if (L === 'פ') {
+      if (p.coins > 0) await flyCoins(turn, 1, 'toPot');
+      else { p.out = true; $('msg').textContent = `ל${p.name} נגמרו המטבעות, יצא מהמשחק`; }
+    }
+    renderBoard();
+    await wait(400);
+
+    if (pot === 0) { await anteAll(); await wait(300); }
+
+    if (active().length <= 1) return showWinner(players[active()[0] ?? turn]);
+
+    // next active player
+    let n = turn;
+    for (let k = 0; k < players.length; k++) { n = (n + 1) % players.length; if (!players[n].out) break; }
+    turn = n;
+    renderBoard();
+    busy = false; $('spin').disabled = false;
+  }
+
+  function showWinner(p) {
+    $('winName').textContent = p ? p.name : '';
+    $('winner').classList.remove('hidden');
+    busy = false;
+  }
+
+  /* ---------- setup ---------- */
+  const defaults = ['יעל', 'נועם'];
+  function nameRow(v = '') {
+    const row = document.createElement('div'); row.className = 'name-row';
+    row.innerHTML = `<input maxlength="16" placeholder="שם משתתף" value="${esc(v)}">
+      <button class="icon-x" aria-label="הסרה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    row.querySelector('button').onclick = () => { if ($('names').children.length > 2) row.remove(); else $('err').textContent = 'צריך לפחות 2 משתתפים'; };
+    row.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
+    $('names').appendChild(row);
+    return row;
+  }
+  function openSetup() {
+    $('winner').classList.add('hidden');
+    $('names').innerHTML = ''; $('err').textContent = '';
+    const prev = players.length ? players.map(p => p.name) : defaults;
+    prev.forEach(n => nameRow(n));
+    $('setup').classList.remove('hidden');
+  }
+  $('addName').onclick = () => {
+    if ($('names').children.length >= 8) { $('err').textContent = 'אפשר עד 8 משתתפים'; return; }
+    $('err').textContent = ''; nameRow().querySelector('input').focus();
+  };
+  function startGame() {
+    const names = [...$('names').querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+    if (names.length < 2) { $('err').textContent = 'צריך לפחות 2 שמות'; return; }
+    if (names.length > 8) { $('err').textContent = 'אפשר עד 8 משתתפים'; return; }
+    audio();
+    players = names.map(n => ({ name: n, coins: 10, out: false }));
+    pot = 5; turn = 0; busy = false;
+    $('setup').classList.add('hidden');
+    $('result').classList.remove('show');
+    $('msg').textContent = 'לחצו "סובבו!" או על מקש הרווח';
+    renderBoard();
+    $('spin').disabled = false;
+  }
+  $('start').onclick = startGame;
+  $('again').onclick = openSetup;
+  $('newGame').onclick = () => { if (!spinning) openSetup(); };
+  $('spin').onclick = doSpin;
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && $('setup').classList.contains('hidden') && $('winner').classList.contains('hidden')) { e.preventDefault(); doSpin(); }
+  });
+
+  buildDreidel().then(() => { resize(); requestAnimationFrame(animate); });
+  openSetup();
+})();
+</script>
+</body>
+</html>
