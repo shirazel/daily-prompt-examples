@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>רמזור עבודה וניהול כיתה חכם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f5f9; --panel:#ffffff; --text:#1d2433; --muted:#6b7385; --line:#e2e6ee;
+    --red:#e5484d; --yellow:#f5b82e; --green:#2fb36d; --accent:#3d5afe;
+    --off:#2a2f3a; --housing:#22262f;
+  }
+  body.dark{
+    --bg:#11141b; --panel:#1b2030; --text:#eef1f7; --muted:#9aa3b5; --line:#2c3346;
+    --off:#2d3240; --housing:#0b0d12;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);transition:background .4s,color .4s;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;gap:10px}
+  header h1{font-size:clamp(1.1rem,2.2vw,1.6rem);font-weight:800}
+  .tools{display:flex;gap:8px}
+  .icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+  .icon-btn:hover{transform:translateY(-2px)}
+  .icon-btn svg{width:22px;height:22px}
+  main{flex:1;display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:22px;padding:0 22px 22px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;transition:background .4s,border-color .4s}
+
+  /* traffic light */
+  .light-col{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .housing{background:var(--housing);border-radius:60px;padding:18px;display:flex;flex-direction:column;gap:16px;box-shadow:inset 0 0 0 4px rgba(255,255,255,.05)}
+  .lamp{width:clamp(70px,9vw,110px);aspect-ratio:1;border-radius:50%;border:none;cursor:pointer;background:var(--off);transition:background .5s,box-shadow .5s,transform .3s;opacity:.55}
+  .lamp:hover{transform:scale(1.04)}
+  .lamp.on{opacity:1}
+  .lamp.red.on{background:var(--red);box-shadow:0 0 40px 8px rgba(229,72,77,.6)}
+  .lamp.yellow.on{background:var(--yellow);box-shadow:0 0 40px 8px rgba(245,184,46,.6)}
+  .lamp.green.on{background:var(--green);box-shadow:0 0 40px 8px rgba(47,179,109,.6)}
+  .mode-label{text-align:center;font-weight:800;font-size:1.25rem;min-height:3.2em;display:flex;align-items:center;justify-content:center;transition:color .4s}
+  .mode-edit{width:100%;display:flex;flex-direction:column;gap:6px}
+  .mode-edit label{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .mode-edit input{width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:inherit;font-size:.9rem}
+  details summary{cursor:pointer;color:var(--muted);font-size:.9rem;text-align:center}
+
+  /* center */
+  .center{display:flex;flex-direction:column;gap:20px;border-top:10px solid var(--modeColor,var(--line));transition:border-color .5s}
+  .task-label{color:var(--muted);font-weight:600;font-size:1rem}
+  .task{font-size:clamp(1.6rem,4vw,3rem);font-weight:900;line-height:1.2;outline:none;border-radius:10px;padding:4px 6px;margin:-4px -6px}
+  .task:focus{background:rgba(61,90,254,.08)}
+  .timer{font-size:clamp(4.5rem,14vw,11rem);font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:2px;line-height:1;direction:ltr;transition:color .3s}
+  .timer.done{color:var(--red);animation:pulse 1s ease-in-out 3}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+  .bar>div{height:100%;width:0;background:var(--modeColor,var(--accent));transition:width 1s linear,background .5s}
+  .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+  .btn{font-family:inherit;font-weight:700;font-size:1.05rem;padding:11px 20px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;transition:transform .15s,background .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);display:flex;align-items:center;gap:8px}
+  .btn.primary svg{width:18px;height:18px}
+  .custom{display:flex;align-items:center;gap:6px}
+  .custom input{width:70px;padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:inherit;font-size:1rem;text-align:center}
+
+  /* stars */
+  .stars-box{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}
+  .stars-title{font-weight:800;font-size:1.15rem}
+  .stars{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-height:34px;align-items:center}
+  .stars svg{width:30px;height:30px;color:var(--yellow);animation:pop .35s}
+  @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+  .count{font-size:2rem;font-weight:900;min-width:2ch;text-align:center}
+  .round{width:48px;height:48px;border-radius:50%;font-size:1.6rem;font-weight:900;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
+
+  @media (max-width:760px){
+    header{padding:12px 14px}
+    main{grid-template-columns:1fr;padding:0 14px 14px;gap:14px}
+    .light-col{flex-direction:row;flex-wrap:wrap;justify-content:center}
+    .housing{flex-direction:row;padding:12px;border-radius:40px}
+    .lamp{width:64px}
+    .mode-label{width:100%;min-height:auto}
+    details{width:100%}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>רמזור עבודה בכיתה</h1>
+  <div class="tools">
+    <button class="icon-btn" id="themeBtn" title="מצב בהיר/כהה" aria-label="מצב בהיר/כהה">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <button class="icon-btn" id="fsBtn" title="מסך מלא" aria-label="מסך מלא">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="panel light-col">
+    <div class="housing">
+      <button class="lamp red" data-mode="red" aria-label="אדום"></button>
+      <button class="lamp yellow" data-mode="yellow" aria-label="צהוב"></button>
+      <button class="lamp green" data-mode="green" aria-label="ירוק"></button>
+    </div>
+    <div class="mode-label" id="modeLabel">לחצו על צבע ברמזור</div>
+    <details>
+      <summary>עריכת מצבי העבודה</summary>
+      <div class="mode-edit" style="margin-top:10px">
+        <label><span class="dot" style="background:var(--red)"></span>אדום</label>
+        <input data-edit="red" value="עבודה עצמאית בשקט מוחלט">
+        <label><span class="dot" style="background:var(--yellow)"></span>צהוב</label>
+        <input data-edit="yellow" value="שיח שקט בזוגות">
+        <label><span class="dot" style="background:var(--green)"></span>ירוק</label>
+        <input data-edit="green" value="עבודה משותפת בקבוצות">
+      </div>
+    </details>
+  </section>
+
+  <section class="panel center" id="center">
+    <div>
+      <div class="task-label">המשימה עכשיו (לחצו לעריכה)</div>
+      <div class="task" id="task" contenteditable="true" spellcheck="false">קראו את הקטע בעמוד 42 וענו על שאלות 1 עד 4</div>
+    </div>
+
+    <div class="timer" id="timer">00:00</div>
+    <div class="bar"><div id="bar"></div></div>
+
+    <div class="row">
+      <button class="btn" data-min="5">5 דקות</button>
+      <button class="btn" data-min="10">10 דקות</button>
+      <button class="btn" data-min="15">15 דקות</button>
+      <span class="custom"><input type="number" id="customMin" min="1" max="120" value="7" aria-label="דקות"><button class="btn" id="customBtn">זמן אחר</button></span>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="startBtn">
+        <svg id="playIco" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>
+        <span id="startTxt">התחלה</span>
+      </button>
+      <button class="btn" id="resetBtn">איפוס</button>
+    </div>
+
+    <div class="stars-box">
+      <div class="stars-title">כוכבי הכיתה</div>
+      <div class="stars" id="stars"></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <button class="round" id="minus" aria-label="הורדת כוכב">−</button>
+        <div class="count" id="count">0</div>
+        <button class="round" id="plus" aria-label="הוספת כוכב">+</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var colors = {red:'var(--red)', yellow:'var(--yellow)', green:'var(--green)'};
+  var labels = {red:'עבודה עצמאית בשקט מוחלט', yellow:'שיח שקט בזוגות', green:'עבודה משותפת בקבוצות'};
+  var current = null;
+  var center = document.getElementById('center');
+  var modeLabel = document.getElementById('modeLabel');
+
+  function setMode(m){
+    current = m;
+    document.querySelectorAll('.lamp').forEach(function(l){ l.classList.toggle('on', l.dataset.mode === m); });
+    modeLabel.textContent = labels[m];
+    modeLabel.style.color = colors[m];
+    center.style.setProperty('--modeColor', colors[m]);
+  }
+  document.querySelectorAll('.lamp').forEach(function(l){
+    l.addEventListener('click', function(){ setMode(l.dataset.mode); });
+  });
+  document.querySelectorAll('[data-edit]').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      labels[inp.dataset.edit] = inp.value || '';
+      if (current === inp.dataset.edit) modeLabel.textContent = labels[current];
+    });
+  });
+
+  // timer
+  var total = 0, left = 0, running = false, tick = null;
+  var timerEl = document.getElementById('timer'), bar = document.getElementById('bar');
+  var startTxt = document.getElementById('startTxt'), playIco = document.getElementById('playIco');
+  var PLAY = '<path d="M7 4l13 8-13 8z"/>', PAUSE = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+
+  function fmt(s){ var m = Math.floor(s/60), r = s%60; return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
+  function render(){
+    timerEl.textContent = fmt(left);
+    bar.style.width = total ? ((total-left)/total*100)+'%' : '0';
+  }
+  function setRunning(v){
+    running = v;
+    startTxt.textContent = v ? 'עצירה' : 'התחלה';
+    playIco.innerHTML = v ? PAUSE : PLAY;
+  }
+  function stop(){ clearInterval(tick); tick = null; setRunning(false); }
+  function setTime(min){
+    stop(); total = left = Math.round(min*60); timerEl.classList.remove('done'); render(); start();
+  }
+  function start(){
+    if (left <= 0) return;
+    getCtx();
+    setRunning(true);
+    tick = setInterval(function(){
+      left--; render();
+      if (left <= 0){ stop(); timerEl.classList.add('done'); bell(); }
+    }, 1000);
+  }
+  document.querySelectorAll('[data-min]').forEach(function(b){
+    b.addEventListener('click', function(){ setTime(+b.dataset.min); });
+  });
+  document.getElementById('customBtn').addEventListener('click', function(){
+    var v = parseFloat(document.getElementById('customMin').value);
+    if (v > 0) setTime(Math.min(v, 180));
+  });
+  document.getElementById('startBtn').addEventListener('click', function(){
+    if (running) stop(); else start();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    stop(); left = total; timerEl.classList.remove('done'); render();
+  });
+
+  // gentle bell (Web Audio API)
+  var ctx = null;
+  function getCtx(){
+    if (!ctx){ var AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function bell(){
+    var c = getCtx(); if (!c) return;
+    [0, 0.9].forEach(function(delay){
+      [880, 1320, 1760].forEach(function(f, i){
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        var t = c.currentTime + delay;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.25/(i+1), t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+2.2);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t+2.3);
+      });
+    });
+  }
+
+  // stars
+  var stars = 0, starsEl = document.getElementById('stars'), countEl = document.getElementById('count');
+  var STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>';
+  function renderStars(){
+    countEl.textContent = stars;
+    starsEl.innerHTML = new Array(Math.min(stars, 30) + 1).join(STAR);
+  }
+  document.getElementById('plus').addEventListener('click', function(){ stars++; renderStars(); });
+  document.getElementById('minus').addEventListener('click', function(){ if (stars > 0){ stars--; renderStars(); } });
+
+  // theme + fullscreen
+  document.getElementById('themeBtn').addEventListener('click', function(){ document.body.classList.toggle('dark'); });
+  document.getElementById('fsBtn').addEventListener('click', function(){
+    if (!document.fullscreenElement) { (document.documentElement.requestFullscreen || function(){}).call(document.documentElement); }
+    else document.exitFullscreen();
+  });
+
+  setMode('red');
+  render();
+})();
+</script>
+</body>
+</html>
