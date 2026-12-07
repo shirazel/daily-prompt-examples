@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מאזן תקציב ויעדי חיסכון חודשי</title>
+<link href="../fonts/heebo.css" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e4e8f1;--accent:#3b5bfd;--green:#14a06f;--red:#e0475b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0 0 4px;font-size:1.8rem;font-weight:800}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 4px 18px rgba(29,36,51,.05)}
+.card h2{margin:0 0 14px;font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.goal{background:linear-gradient(135deg,#3b5bfd,#6a3bfd);color:#fff;border:none}
+.goal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.goal-name{font-size:1.4rem;font-weight:800;margin:2px 0}
+.goal-label{opacity:.8;font-size:.9rem}
+.goal-nums{text-align:left;font-size:1.05rem}
+.goal-nums b{font-size:1.6rem;font-weight:800}
+.bar{height:16px;background:rgba(255,255,255,.25);border-radius:10px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#ffd166,#06d6a0);transition:width .6s}
+.goal-foot{display:flex;justify-content:space-between;margin-top:8px;font-size:.9rem;opacity:.9;flex-wrap:wrap;gap:6px}
+.linkbtn{background:rgba(255,255,255,.18);border:none;color:#fff;font:inherit;font-weight:600;border-radius:10px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.linkbtn:hover{background:rgba(255,255,255,.3)}
+.goal-edit{display:none;gap:8px;margin-top:12px;flex-wrap:wrap}
+.goal-edit.open{display:flex}
+.goal-edit input{flex:1;min-width:140px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.stat .k{color:var(--muted);font-size:.9rem}
+.stat .v{font-size:1.6rem;font-weight:800}
+.stat.inc .v{color:var(--green)}.stat.exp .v{color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form .full{grid-column:1/-1}
+input,select{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #c9d3ff;border-color:var(--accent)}
+.toggle{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.toggle button{flex:1;font:inherit;font-weight:600;border:none;background:none;padding:8px;border-radius:9px;cursor:pointer;color:var(--muted)}
+.toggle button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.btn{font:inherit;font-weight:700;border:none;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid #c9d3ff}
+.list{list-style:none;margin:14px 0 0;padding:0;max-height:300px;overflow:auto}
+.list li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.list .t{flex:1;min-width:0}
+.list .t small{display:block;color:var(--muted)}
+.list .amt{font-weight:700;white-space:nowrap}
+.amt.plus{color:var(--green)}.amt.minus{color:var(--red)}
+.del{background:none;border:none;cursor:pointer;color:#a0a7b6;padding:4px;border-radius:6px}
+.del:hover{color:var(--red);background:#fdecef}
+.chart-wrap{position:relative;display:flex;justify-content:center}
+canvas{max-width:100%;touch-action:manipulation;cursor:pointer}
+.legend{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.legend li{display:flex;align-items:center;gap:8px;font-size:.92rem;cursor:pointer;padding:3px 6px;border-radius:8px}
+.legend li.hl{background:var(--bg)}
+.legend li span:last-child{margin-inline-start:auto;font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:20px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats .stat:last-child{grid-column:1/-1}
+  h1{font-size:1.45rem}
+  .goal-nums{text-align:right}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>מאזן תקציב ויעדי חיסכון</h1>
+  <p class="sub">מכניסים הכנסות והוצאות, ורואים מיד לאן הכסף הולך וכמה נשאר ליעד.</p>
+
+  <section class="card goal">
+    <div class="goal-top">
+      <div>
+        <div class="goal-label">היעד שלי</div>
+        <div class="goal-name" id="goalName"></div>
+      </div>
+      <div class="goal-nums"><b id="goalSaved">0</b> מתוך <span id="goalTarget"></span></div>
+    </div>
+    <div class="bar"><i id="goalBar"></i></div>
+    <div class="goal-foot">
+      <span id="goalPct">0%</span>
+      <button class="linkbtn" id="editGoalBtn"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>עריכת יעד</button>
+    </div>
+    <div class="goal-edit" id="goalEdit">
+      <input id="goalNameIn" placeholder="שם היעד">
+      <input id="goalTargetIn" type="number" min="1" placeholder="סכום יעד">
+      <button class="btn ghost" id="saveGoalBtn">שמירה</button>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="card stat inc"><div class="k">הכנסות החודש</div><div class="v" id="sInc">0</div></div>
+    <div class="card stat exp"><div class="k">הוצאות החודש</div><div class="v" id="sExp">0</div></div>
+    <div class="card stat"><div class="k">יתרה חודשית</div><div class="v" id="sBal">0</div></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>רישום תנועה</h2>
+      <form id="form">
+        <div class="toggle full" role="tablist">
+          <button type="button" class="on" data-type="exp">הוצאה</button>
+          <button type="button" data-type="inc">הכנסה</button>
+        </div>
+        <input id="desc" class="full" placeholder="תיאור, למשל: קניות בסופר" required>
+        <input id="amount" type="number" min="1" step="any" placeholder="סכום בש&quot;ח" required>
+        <select id="cat"></select>
+        <button class="btn full" type="submit"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>הוספה</button>
+      </form>
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2><svg class="ico" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15Z"/></svg>לאן הולך הכסף</h2>
+      <div class="chart-wrap"><canvas id="pie" width="300" height="300"></canvas></div>
+      <ul class="legend" id="legend"></ul>
+      <div class="row">
+        <button class="btn ghost" id="csvBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg>ייצוא ל-CSV</button>
+        <button class="btn ghost" id="resetBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>איפוס החודש</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const KEY='budgetSavings.v1';
+const CATS={'דיור':'#3b5bfd','מזון':'#ff9f43','פנאי':'#e0475b','חינוך':'#8e44ec','חיסכון':'#14a06f'};
+const INC_CATS=['משכורת','עבודה נוספת','אחר'];
+const $=id=>document.getElementById(id);
+const fmt=n=>'₪'+Math.round(n).toLocaleString('he-IL');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{
+  goal:{name:'קרן חירום משפחתית',target:20000},
+  items:[]
+};
+let type='exp',hl=-1,slices=[];
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+
+function fillCats(){
+  const opts=type==='exp'?Object.keys(CATS):INC_CATS;
+  $('cat').innerHTML=opts.map(c=>`<option>${c}</option>`).join('');
+}
+document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.toggle button').forEach(x=>x.classList.toggle('on',x===b));
+  type=b.dataset.type;fillCats();
+});
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const amount=parseFloat($('amount').value);
+  if(!(amount>0))return;
+  state.items.unshift({id:Date.now(),type,desc:$('desc').value.trim(),amount,cat:$('cat').value,date:new Date().toISOString().slice(0,10)});
+  save();$('desc').value='';$('amount').value='';$('desc').focus();render();
+};
+$('list').onclick=e=>{
+  const b=e.target.closest('.del');if(!b)return;
+  state.items=state.items.filter(i=>i.id!=b.dataset.id);save();render();
+};
+$('editGoalBtn').onclick=()=>{
+  $('goalEdit').classList.toggle('open');
+  $('goalNameIn').value=state.goal.name;$('goalTargetIn').value=state.goal.target;
+};
+$('saveGoalBtn').onclick=()=>{
+  const t=parseFloat($('goalTargetIn').value);
+  if($('goalNameIn').value.trim())state.goal.name=$('goalNameIn').value.trim();
+  if(t>0)state.goal.target=t;
+  save();$('goalEdit').classList.remove('open');render();
+};
+$('resetBtn').onclick=()=>{if(confirm('למחוק את כל התנועות של החודש? היעד יישמר.')){state.items=[];save();render()}};
+$('csvBtn').onclick=()=>{
+  const rows=[['תאריך','סוג','קטגוריה','תיאור','סכום']].concat(state.items.map(i=>[i.date,i.type==='inc'?'הכנסה':'הוצאה',i.cat,'"'+i.desc.replace(/"/g,'""')+'"',i.amount]));
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='budget.csv';document.body.appendChild(a);a.click();a.remove();
+};
+
+function totals(){
+  const inc=state.items.filter(i=>i.type==='inc').reduce((s,i)=>s+i.amount,0);
+  const exp=state.items.filter(i=>i.type==='exp').reduce((s,i)=>s+i.amount,0);
+  const byCat={};Object.keys(CATS).forEach(c=>byCat[c]=0);
+  state.items.filter(i=>i.type==='exp').forEach(i=>byCat[i.cat]=(byCat[i.cat]||0)+i.amount);
+  return {inc,exp,byCat};
+}
+
+function drawPie(byCat,exp){
+  const cv=$('pie'),dpr=window.devicePixelRatio||1,S=300;
+  cv.width=S*dpr;cv.height=S*dpr;cv.style.width=S+'px';cv.style.height=S+'px';
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,S,S);
+  const cx=S/2,cy=S/2,r=120,ir=70;
+  slices=[];
+  if(exp<=0){
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.arc(cx,cy,ir,0,Math.PI*2,true);ctx.fillStyle='#eef1f7';ctx.fill();
+    ctx.fillStyle='#6b7385';ctx.font='500 15px Heebo, sans-serif';ctx.textAlign='center';ctx.direction='rtl';ctx.fillText('אין הוצאות עדיין',cx,cy+5);return;
+  }
+  let a=-Math.PI/2;
+  Object.entries(byCat).forEach(([c,v],idx)=>{
+    if(v<=0)return;
+    const ang=v/exp*Math.PI*2,mid=a+ang/2,off=idx===hl?10:0;
+    const ox=Math.cos(mid)*off,oy=Math.sin(mid)*off;
+    ctx.beginPath();ctx.arc(cx+ox,cy+oy,r,a,a+ang);ctx.arc(cx+ox,cy+oy,ir,a+ang,a,true);ctx.closePath();
+    ctx.fillStyle=CATS[c];ctx.globalAlpha=hl<0||idx===hl?1:.45;ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    const pct=Math.round(v/exp*100);
+    if(pct>=6){ctx.fillStyle='#fff';ctx.font='700 14px Heebo, sans-serif';ctx.textAlign='center';ctx.fillText(pct+'%',cx+ox+Math.cos(mid)*(r+ir)/2,cy+oy+Math.sin(mid)*(r+ir)/2+5)}
+    slices.push({idx,c,v,start:a,end:a+ang});a+=ang;
+  });
+  ctx.direction='rtl';ctx.textAlign='center';ctx.fillStyle='#1d2433';
+  if(hl>=0){const s=slices.find(s=>s.idx===hl);if(s){ctx.font='600 15px Heebo, sans-serif';ctx.fillText(s.c,cx,cy-6);ctx.font='800 20px Heebo, sans-serif';ctx.fillText(fmt(s.v),cx,cy+18);return}}
+  ctx.font='500 14px Heebo, sans-serif';ctx.fillStyle='#6b7385';ctx.fillText('סך הוצאות',cx,cy-6);
+  ctx.font='800 20px Heebo, sans-serif';ctx.fillStyle='#1d2433';ctx.fillText(fmt(exp),cx,cy+18);
+}
+function pick(ev){
+  const rect=$('pie').getBoundingClientRect();
+  const x=(ev.clientX-rect.left)*300/rect.width-150,y=(ev.clientY-rect.top)*300/rect.height-150;
+  const d=Math.hypot(x,y);if(d<70||d>132)return -1;
+  let ang=Math.atan2(y,x);if(ang<-Math.PI/2)ang+=Math.PI*2;
+  const s=slices.find(s=>ang>=s.start&&ang<s.end);return s?s.idx:-1;
+}
+$('pie').addEventListener('mousemove',e=>{const i=pick(e);if(i!==hl){hl=i;render()}});
+$('pie').addEventListener('mouseleave',()=>{hl=-1;render()});
+$('pie').addEventListener('click',e=>{const i=pick(e);hl=(i===hl?-1:i);render()});
+$('legend').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;hl=(i===hl?-1:i);render()});
+
+function render(){
+  const {inc,exp,byCat}=totals();
+  $('sInc').textContent=fmt(inc);$('sExp').textContent=fmt(exp);
+  const bal=inc-exp;$('sBal').textContent=fmt(bal);$('sBal').style.color=bal<0?'var(--red)':'var(--ink)';
+  const saved=byCat['חיסכון']||0,pct=Math.min(100,saved/state.goal.target*100);
+  $('goalName').textContent=state.goal.name;$('goalTarget').textContent=fmt(state.goal.target);
+  $('goalSaved').textContent=fmt(saved);$('goalBar').style.width=pct+'%';
+  $('goalPct').textContent=pct>=100?'היעד הושג!':`${pct.toFixed(1)}% מהיעד · נשארו ${fmt(state.goal.target-saved)}`;
+  $('list').innerHTML=state.items.length?state.items.map(i=>`<li><span class="dot" style="background:${i.type==='inc'?'#14a06f':CATS[i.cat]}"></span><span class="t">${esc(i.desc)}<small>${i.cat} · ${i.date.split('-').reverse().join('/')}</small></span><span dir="ltr" class="amt ${i.type==='inc'?'plus':'minus'}">${i.type==='inc'?'+':'-'}${fmt(i.amount)}</span><button class="del" data-id="${i.id}" aria-label="מחיקה"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></li>`).join(''):'<li class="empty" style="display:block">עדיין אין תנועות. מתחילים מהטופס למעלה.</li>';
+  $('legend').innerHTML=Object.entries(byCat).map(([c,v],i)=>`<li data-i="${i}" class="${i===hl?'hl':''}"><span class="dot" style="background:${CATS[c]}"></span><span>${c}</span><span>${exp?Math.round(v/exp*100):0}%</span></li>`).join('');
+  drawPie(byCat,exp);
+}
+fillCats();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(render);
+render();
+</script>
+</body>
+</html>

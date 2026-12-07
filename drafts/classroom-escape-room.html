@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חדר בריחה כיתתי</title>
+<link href="../fonts/heebo.css" rel="stylesheet">
+<style>
+:root{--bg:#0f1b2d;--panel:#16263f;--ink:#eef3ff;--muted:#9fb0cc;--gold:#ffc94d;--teal:#3ee0c5;--red:#ff6b6b}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 0,#1d3354,var(--bg) 70%);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.5;min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;flex-wrap:wrap}
+.title{font-size:clamp(1.2rem,3vw,2rem);font-weight:800;margin:0}
+.timer{font-variant-numeric:tabular-nums;font-size:clamp(1.4rem,4vw,2.4rem);font-weight:800;background:var(--panel);border-radius:14px;padding:4px 18px;display:flex;align-items:center;gap:10px;border:2px solid #24395c}
+.timer.low{color:var(--red);border-color:var(--red)}
+.timer button{background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;display:grid;place-items:center}
+.timer svg,.ico{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.locks{display:flex;justify-content:center;gap:clamp(16px,5vw,60px);padding:6px 16px 10px}
+.lock{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-weight:600}
+.lock svg{width:clamp(52px,10vw,84px);height:auto;transition:transform .4s}
+.lock.open{color:var(--teal)}
+.lock.open svg{transform:scale(1.08)}
+.lock.current{color:var(--gold)}
+.lock .shackle{transition:transform .5s cubic-bezier(.5,1.8,.5,1)}
+.lock.open .shackle{transform:translateY(-12px) rotate(-18deg);transform-origin:44px 40px}
+main{max-width:880px;margin:0 auto;padding:10px 20px 60px}
+.screen{background:var(--panel);border:1px solid #24395c;border-radius:22px;padding:clamp(20px,4vw,40px);box-shadow:0 20px 50px rgba(0,0,0,.3);animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.station{color:var(--gold);font-weight:700;letter-spacing:.05em}
+.screen h2{font-size:clamp(1.4rem,3.6vw,2.2rem);margin:6px 0 14px;font-weight:800}
+.story{font-size:clamp(1.05rem,2.6vw,1.4rem);color:#d6e0f5}
+.riddle{font-size:clamp(1.2rem,3.2vw,1.8rem);font-weight:500;margin:0 0 22px}
+.code-row{display:flex;gap:12px;flex-wrap:wrap}
+.code-row input{flex:1;min-width:160px;font:inherit;font-size:clamp(1.3rem,3.6vw,2rem);font-weight:800;text-align:center;letter-spacing:.2em;background:#0d1828;color:var(--ink);border:2px solid #2d4670;border-radius:14px;padding:10px}
+.code-row input:focus{outline:none;border-color:var(--gold)}
+.code-row input::placeholder{letter-spacing:normal;font-weight:500;color:#5d7096}
+.code-row input.shake{animation:shake .4s;border-color:var(--red)}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.btn{font:inherit;font-weight:800;font-size:clamp(1rem,2.4vw,1.25rem);border:none;border-radius:14px;padding:12px 24px;cursor:pointer;background:var(--gold);color:#1a1300;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid #2d4670}
+.hint{margin-top:18px;background:#0d1828;border-inline-start:4px solid var(--teal);border-radius:10px;padding:12px 16px;font-size:clamp(1rem,2.4vw,1.2rem);display:none}
+.hint.show{display:block;animation:in .3s}
+.msg{min-height:1.6em;margin-top:12px;font-weight:600;color:var(--red)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.center{text-align:center}
+.win h2{font-size:clamp(2rem,6vw,3.4rem);color:var(--gold)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+/* teacher panel */
+.gear{position:fixed;bottom:12px;left:12px;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.06);color:#56698a;cursor:pointer;display:grid;place-items:center;z-index:40}
+.gear:hover{color:var(--ink);background:rgba(255,255,255,.12)}
+.overlay{position:fixed;inset:0;background:rgba(5,10,20,.7);display:none;z-index:60;padding:16px;overflow:auto}
+.overlay.open{display:block}
+.tp{background:#fff;color:#1b2333;max-width:720px;margin:20px auto;border-radius:18px;padding:22px}
+.tp h3{margin:0 0 4px;font-size:1.3rem}
+.tp p{margin:0 0 12px;color:#5b6577}
+.tp fieldset{border:1px solid #e2e6ee;border-radius:12px;margin:0 0 12px;padding:10px 14px}
+.tp legend{font-weight:700;padding:0 6px}
+.tp label{display:block;font-size:.88rem;font-weight:600;margin:8px 0 3px;color:#3b4456}
+.tp input,.tp textarea{width:100%;font:inherit;border:1px solid #d5dae4;border-radius:9px;padding:8px 10px}
+.tp textarea{min-height:60px;resize:vertical}
+.tp .btn{font-size:1rem;padding:10px 18px}
+.tp .btn.ghost{color:#1b2333;border-color:#d5dae4}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}.top{padding:12px 14px}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<header class="top">
+  <h1 class="title" id="title"></h1>
+  <div class="timer" id="timer"><span id="clock">15:00</span>
+    <button id="pauseBtn" aria-label="עצירה או המשך"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+</header>
+<div class="locks" id="locks"></div>
+<main id="main"></main>
+
+<button class="gear" id="gear" aria-label="פאנל מורה"><svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+
+<div class="overlay" id="overlay">
+  <form class="tp" id="tpForm">
+    <h3>פאנל מורה</h3>
+    <p>כאן מעדכנים את המשימה. השינויים נשמרים בדפדפן הזה.</p>
+    <label for="tTitle">כותרת המשימה</label><input id="tTitle">
+    <label for="tStory">סיפור המסגרת</label><textarea id="tStory"></textarea>
+    <label for="tMin">דקות בטיימר</label><input id="tMin" type="number" min="1" max="120">
+    <div id="tRiddles"></div>
+    <div class="actions">
+      <button class="btn" type="submit">שמירה והתחלה מחדש</button>
+      <button class="btn ghost" type="button" id="tDefault">חזרה לברירת המחדל</button>
+      <button class="btn ghost" type="button" id="tClose">סגירה</button>
+    </div>
+  </form>
+</div>
+
+<script>
+const KEY='escapeRoom.v1';
+const DEFAULT={
+  title:'המשימה: להציל את ספריית בית הספר',
+  story:'מישהו נעל את ספריית בית הספר בשלושה מנעולים, ובפנים מחכים כל ספרי הקיץ! לפניכם שלוש תחנות. כל חידה שתפצחו תגלה קוד סודי שפותח מנעול אחד. עבדו יחד, והזדרזו לפני שהזמן נגמר.',
+  minutes:15,
+  riddles:[
+    {q:'אני מספר דו-ספרתי. ספרת העשרות שלי היא 4, וסכום הספרות שלי הוא 11. מי אני?',hint:'כדי למצוא את ספרת האחדות, חסרו 4 מ-11.',a:'47'},
+    {q:'בחצר של סבתא יש 3 תרנגולות ו-2 כלבים. כמה רגליים יש להם בסך הכול?',hint:'לתרנגולת יש 2 רגליים ולכלב יש 4.',a:'14'},
+    {q:'המשיכו את הסדרה: 2, 4, 8, 16, ... מה המספר הבא?',hint:'כל מספר גדול פי 2 מהמספר שלפניו.',a:'32'}
+  ]
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+let cfg=JSON.parse(localStorage.getItem(KEY)||'null')||structuredClone(DEFAULT);
+let confettiRun=0,stage=-1,opened=0,left=cfg.minutes*60,running=false,tick=null;
+
+/* ---------- sound ---------- */
+let actx;
+function tone(freq,start,dur,type='sine',vol=.18){
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=freq;
+  const t=actx.currentTime+start;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.05);
+}
+const unlockSound=()=>{[523.25,659.25,783.99].forEach((f,i)=>tone(f,i*.11,.45,'triangle'))};
+const wrongSound=()=>{tone(196,0,.25,'square',.08);tone(160,.12,.3,'square',.08)};
+const winSound=()=>{[523.25,659.25,783.99,1046.5,783.99,1046.5].forEach((f,i)=>tone(f,i*.14,.5,'triangle'))};
+
+/* ---------- locks ---------- */
+function lockSVG(){return `<svg viewBox="0 0 88 100"><path class="shackle" d="M24 44V30a20 20 0 0 1 40 0v14" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><rect x="12" y="42" width="64" height="50" rx="12" fill="currentColor"/><circle cx="44" cy="62" r="7" fill="#0f1b2d"/><rect x="41" y="64" width="6" height="14" rx="3" fill="#0f1b2d"/></svg>`}
+function renderLocks(){
+  $('locks').innerHTML=cfg.riddles.map((r,i)=>`<div class="lock ${i<opened?'open':''} ${i===stage&&i>=opened?'current':''}">${lockSVG()}<span>מנעול ${i+1}</span></div>`).join('');
+}
+
+/* ---------- timer ---------- */
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function renderClock(){$('clock').textContent=fmt(left);$('timer').classList.toggle('low',left<=60)}
+function startTimer(){if(running)return;running=true;tick=setInterval(()=>{if(left>0){left--;renderClock();if(left===0)timeUp()}},1000);pauseIcon()}
+function stopTimer(){running=false;clearInterval(tick);pauseIcon()}
+function pauseIcon(){$('pauseBtn').innerHTML=running?'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8Z"/></svg>'}
+$('pauseBtn').onclick=()=>{if(stage<0||stage>=cfg.riddles.length)return;running?stopTimer():startTimer()};
+
+/* ---------- screens ---------- */
+function intro(){
+  confettiRun++;const cc=$('confetti');cc.getContext('2d').clearRect(0,0,cc.width,cc.height);
+  stage=-1;opened=0;left=cfg.minutes*60;stopTimer();renderClock();renderLocks();
+  $('title').textContent=cfg.title;
+  $('main').innerHTML=`<section class="screen"><div class="station">הסיפור</div><h2>${esc(cfg.title)}</h2><p class="story">${esc(cfg.story)}</p>
+  <div class="actions"><button class="btn" id="go"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8Z"/></svg>מתחילים!</button></div></section>`;
+  $('go').onclick=()=>{stage=0;startTimer();station()};
+}
+function station(){
+  renderLocks();
+  const r=cfg.riddles[stage];
+  $('main').innerHTML=`<section class="screen"><div class="station">תחנה ${stage+1} מתוך ${cfg.riddles.length}</div><h2>חידה ${stage+1}</h2>
+  <p class="riddle">${esc(r.q)}</p>
+  <form class="code-row" id="codeForm"><input id="code" autocomplete="off" placeholder="הקוד הסודי" aria-label="הקוד הסודי"><button class="btn" type="submit"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg>פתיחה</button></form>
+  <div class="msg" id="msg"></div>
+  <div class="actions"><button class="btn ghost" id="hintBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>רמז</button></div>
+  <div class="hint" id="hint">${esc(r.hint)}</div></section>`;
+  $('code').focus();
+  $('hintBtn').onclick=()=>$('hint').classList.add('show');
+  $('codeForm').onsubmit=e=>{
+    e.preventDefault();
+    const norm=s=>String(s).trim().replace(/\s+/g,'').toLowerCase();
+    if(norm($('code').value)===norm(r.a)){
+      opened=stage+1;unlockSound();renderLocks();
+      if(opened>=cfg.riddles.length){stopTimer();setTimeout(win,700)}
+      else{$('main').innerHTML=`<section class="screen center"><div class="station">מנעול ${opened} נפתח</div><h2>כל הכבוד!</h2><p class="story">נשארו עוד ${cfg.riddles.length-opened} מנעולים.</p><div class="actions" style="justify-content:center"><button class="btn" id="next">לתחנה הבאה</button></div></section>`;
+        $('next').onclick=()=>{stage++;station()}}
+    }else{
+      wrongSound();const i=$('code');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');
+      $('msg').textContent='הקוד לא נכון. נסו שוב!';i.select();
+    }
+  };
+}
+function win(){
+  stage=cfg.riddles.length;renderLocks();winSound();confetti();
+  const used=cfg.minutes*60-left;
+  $('main').innerHTML=`<section class="screen center win"><div class="station">כל המנעולים נפתחו</div><h2>ניצחתם!</h2><p class="story">הצלחתם לפצח את כל החידות ב-${fmt(used)} דקות. ${esc(cfg.title.replace(/^המשימה:\s*/,''))} - בוצע!</p><div class="actions" style="justify-content:center"><button class="btn" id="again">משחק חדש</button></div></section>`;
+  $('again').onclick=intro;
+}
+function timeUp(){
+  stopTimer();wrongSound();
+  $('main').innerHTML=`<section class="screen center"><div class="station">הזמן נגמר</div><h2>כמעט!</h2><p class="story">פתחתם ${opened} מתוך ${cfg.riddles.length} מנעולים. רוצים לנסות שוב?</p><div class="actions" style="justify-content:center"><button class="btn" id="again">מתחילים מחדש</button></div></section>`;
+  $('again').onclick=intro;
+}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  const cv=$('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const colors=['#ffc94d','#3ee0c5','#ff6b6b','#8ab4ff','#ffffff'];
+  const ps=Array.from({length:180},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,w:6+Math.random()*8,h:8+Math.random()*10,vy:2+Math.random()*4,vx:-2+Math.random()*4,r:Math.random()*6,vr:-.2+Math.random()*.4,col:colors[Math.floor(Math.random()*colors.length)]}));
+  let frames=0;const run=++confettiRun;
+  (function step(){
+    if(run!==confettiRun)return;
+    c.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});
+    if(++frames<330)requestAnimationFrame(step);else c.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+/* ---------- teacher panel ---------- */
+function openPanel(){
+  $('tTitle').value=cfg.title;$('tStory').value=cfg.story;$('tMin').value=cfg.minutes;
+  $('tRiddles').innerHTML=cfg.riddles.map((r,i)=>`<fieldset><legend>חידה ${i+1}</legend>
+    <label>החידה</label><textarea data-i="${i}" data-k="q">${esc(r.q)}</textarea>
+    <div class="grid2"><div><label>רמז</label><input data-i="${i}" data-k="hint" value="${esc(r.hint)}"></div>
+    <div><label>התשובה (הקוד)</label><input data-i="${i}" data-k="a" value="${esc(r.a)}"></div></div></fieldset>`).join('');
+  $('overlay').classList.add('open');
+}
+$('gear').onclick=openPanel;
+$('tClose').onclick=()=>$('overlay').classList.remove('open');
+$('tDefault').onclick=()=>{cfg=structuredClone(DEFAULT);localStorage.removeItem(KEY);openPanel()};
+$('tpForm').onsubmit=e=>{
+  e.preventDefault();
+  cfg.title=$('tTitle').value.trim()||DEFAULT.title;cfg.story=$('tStory').value.trim();cfg.minutes=Math.max(1,parseInt($('tMin').value)||15);
+  document.querySelectorAll('#tRiddles [data-k]').forEach(el=>{cfg.riddles[+el.dataset.i][el.dataset.k]=el.value.trim()});
+  localStorage.setItem(KEY,JSON.stringify(cfg));$('overlay').classList.remove('open');intro();
+};
+
+intro();
+</script>
+</body>
+</html>
