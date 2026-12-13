@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מה המושג? משחק רמזים מדורג</title>
+<link href="../fonts/heebo.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f7fc; --card:#ffffff; --ink:#1d2a44; --muted:#6a7891; --line:#dfe7f2;
+  --blue:#2f6fed; --blue-l:#e6efff; --sun:#ffb020; --sun-l:#fff4dc; --green:#1fa971; --red:#e5484d;
+  --t1:#2f6fed; --t2:#e5484d; --t3:#1fa971; --t4:#9b51e0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.45;min-height:100vh}
+button,input,textarea{font-family:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 18px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.title{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--blue);display:grid;place-items:center;flex:none}
+.logo svg{width:30px;height:30px}
+h1{margin:0;font-size:1.9rem;font-weight:800}
+.topic{margin:0;color:var(--muted);font-size:1rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:12px;padding:9px 14px;font-size:1rem;font-weight:600;cursor:pointer;transition:transform .1s,background .2s}
+.btn:hover{background:var(--blue-l)}
+.btn:active{transform:scale(.97)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{background:#2459c9}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#3d2a00}
+.btn.sun:hover{background:#f0a000}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:18px}
+.board{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 6px 24px rgba(29,42,68,.06)}
+.status{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.count{color:var(--muted);font-weight:600}
+.pts{display:flex;align-items:center;gap:10px;background:var(--sun-l);border:2px solid var(--sun);border-radius:999px;padding:6px 18px;font-weight:800;font-size:1.4rem;color:#7a5200}
+.pts svg{width:26px;height:26px}
+.meter{display:flex;gap:6px;margin-top:14px;direction:rtl}
+.meter i{flex:1;height:10px;border-radius:99px;background:var(--line)}
+.meter i.on{background:var(--sun)}
+.clues{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.clue{display:flex;align-items:center;gap:14px;border-radius:16px;padding:14px 16px;border:2px dashed var(--line);min-height:64px;
+  font-size:1.45rem;font-weight:600;color:var(--muted);background:#fafcff}
+.clue .num{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.1rem;background:var(--line);color:var(--muted)}
+.clue.shown{border-style:solid;border-color:var(--blue-l);background:var(--blue-l);color:var(--ink);animation:pop .35s ease}
+.clue.shown .num{background:var(--blue);color:#fff}
+.clue .worth{margin-inline-start:auto;font-size:.95rem;color:var(--muted);font-weight:700;white-space:nowrap}
+@keyframes pop{0%{transform:scale(.96);opacity:.3}100%{transform:scale(1);opacity:1}}
+.answer{margin-top:16px;border-radius:18px;padding:18px;text-align:center;background:linear-gradient(135deg,#fff4dc,#ffe6a8);
+  border:2px solid var(--sun);font-size:2.6rem;font-weight:900;display:none}
+.answer.on{display:block;animation:pop .45s ease}
+.answer small{display:block;font-size:1rem;font-weight:600;color:#7a5200}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.actions .btn{font-size:1.15rem;padding:12px 18px}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.panel h2{margin:0 0 12px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.panel h2 svg{width:22px;height:22px;color:var(--sun)}
+.teamcount{display:flex;gap:6px;margin-bottom:12px}
+.teamcount button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px;font-weight:700;cursor:pointer;color:var(--ink)}
+.teamcount button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.team{border-radius:16px;padding:12px;margin-bottom:10px;border:2px solid var(--line);position:relative}
+.team.lead{box-shadow:0 0 0 3px var(--sun-l)}
+.team-top{display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.team input{flex:1;min-width:0;border:none;font-size:1.1rem;font-weight:700;color:var(--ink);background:transparent;padding:2px 0}
+.team input:focus{outline:2px solid var(--blue-l);border-radius:6px}
+.score{font-size:2.3rem;font-weight:900;line-height:1.1;margin:4px 0 8px}
+.team-btns{display:flex;gap:6px}
+.award{flex:1;border:none;border-radius:10px;padding:9px;font-weight:800;font-size:1rem;color:#fff;cursor:pointer}
+.award:disabled{opacity:.4;cursor:not-allowed}
+.minus{border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 10px;font-weight:700;cursor:pointer;color:var(--muted)}
+.keys{color:var(--muted);font-size:.85rem;margin:0}
+/* סיום */
+.final{text-align:center;padding:30px 10px}
+.final h2{font-size:2.2rem;margin:10px 0}
+.final svg{width:80px;height:80px}
+/* עריכה */
+dialog{border:none;border-radius:22px;padding:0;width:min(720px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.25);color:var(--ink)}
+dialog::backdrop{background:rgba(29,42,68,.45)}
+.dlg{padding:20px;overflow:auto;max-height:90vh}
+.dlg h2{margin:0 0 4px}
+.dlg p{margin:0 0 14px;color:var(--muted)}
+.field{display:block;margin-bottom:10px}
+.field span{display:block;font-weight:600;margin-bottom:4px;font-size:.95rem}
+.field input{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:1rem;color:var(--ink)}
+.field input:focus{outline:2px solid var(--blue);border-color:transparent}
+.cluefields{display:grid;gap:6px}
+.list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.list li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.list li b{flex:1}
+.list li small{color:var(--muted)}
+.icon-btn{border:none;background:none;cursor:pointer;color:var(--muted);padding:4px;border-radius:8px;display:grid;place-items:center}
+.icon-btn:hover{background:#fde8e8;color:var(--red)}
+.icon-btn svg{width:20px;height:20px}
+.dlg-foot{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+.msg{color:var(--red);font-weight:600;min-height:1.2em;margin:4px 0}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .team{margin:0}
+}
+@media (max-width:560px){
+  .wrap{padding:12px 12px 30px}
+  h1{font-size:1.45rem}
+  .board{padding:14px;border-radius:18px}
+  .clue{font-size:1.08rem;padding:10px 12px;gap:10px;min-height:52px}
+  .clue .num{width:32px;height:32px}
+  .clue .worth{display:none}
+  .answer{font-size:1.9rem}
+  .pts{font-size:1.1rem;padding:4px 12px}
+  .actions .btn{flex:1 1 45%;justify-content:center;font-size:1rem;padding:10px}
+  .score{font-size:1.8rem}
+  .tools .btn span{display:none}
+  .nx{display:none}
+  .award{font-size:.9rem;white-space:nowrap;padding:8px 4px}
+}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="#fff"/></svg></div>
+      <div>
+        <h1>מה המושג?</h1>
+        <p class="topic" id="topic">נושא השיעור: מערכת השמש</p>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="editBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>עריכת מושגים</span></button>
+      <button class="btn" id="restartBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>משחק חדש</span></button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="board" id="board"></main>
+    <aside class="side">
+      <div class="panel">
+        <h2><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>טבלת ניקוד</h2>
+        <div class="teamcount" id="teamcount"></div>
+        <div class="teams" id="teams"></div>
+      </div>
+      <p class="keys">קיצורי מקלדת: רווח לרמז הבא, Enter לחשיפת התשובה, חץ שמאלה למושג הבא.</p>
+    </aside>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <h2>עריכת מושגים</h2>
+    <p>הוסיפו מושג וחמישה רמזים, מהקשה ביותר לקל ביותר. השינויים נשמרים בדפדפן הזה.</p>
+    <label class="field"><span>נושא השיעור</span><input id="fTopic" maxlength="60"></label>
+    <label class="field"><span>המושג (התשובה)</span><input id="fWord" maxlength="40" placeholder="למשל: אורנוס"></label>
+    <div class="cluefields" id="fClues"></div>
+    <div class="msg" id="fMsg"></div>
+    <button class="btn primary" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>הוספת המושג</button>
+    <ul class="list" id="list"></ul>
+    <div class="dlg-foot">
+      <button class="btn" id="resetBank" type="button">חזרה למאגר המקורי</button>
+      <button class="btn primary" id="closeDlg" type="button">שמירה וחזרה למשחק</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const STORE = 'clue-game-bank-v1';
+  const POINTS = [50,40,30,20,10];
+  const COLORS = ['var(--t1)','var(--t2)','var(--t3)','var(--t4)'];
+  const DEFAULT = {
+    topic: 'מערכת השמש',
+    items: [
+      {word:'השמש', clues:['אני מכילה יותר מ-99% מהמסה של המערכת שלי','האור שלי מגיע אליכם אחרי כ-8 דקות','אני עשויה בעיקר ממימן והליום','בלעדיי לא היו צמחים על כדור הארץ','אני זורחת כל בוקר ושוקעת כל ערב']},
+      {word:'מאדים', clues:['יש עליי ההר הגבוה ביותר במערכת השמש, אולימפוס','יש לי שני ירחים קטנים: פובוס ודימוס','רכבי שטח רובוטיים חוקרים אותי כבר שנים','אני כוכב הלכת הרביעי מהשמש','קוראים לי "הכוכב האדום"']},
+      {word:'שבתאי', clues:['אני כל כך קל שהייתי יכול לצוף במים','יש לי יותר מ-140 ירחים, והגדול שבהם הוא טיטאן','אני כוכב לכת גזי, השני בגודלו','אני כוכב הלכת השישי מהשמש','יש לי טבעות מפורסמות ומרהיבות']},
+      {word:'הירח', clues:['תמיד אותו צד שלי פונה אליכם','אני משפיע על הגאות והשפל בים','ניל ארמסטרונג צעד עליי בשנת 1969','במהלך החודש אני מופיע כמלא, כחצי וכחרמש','אני מאיר את הלילה, אבל אין לי אור משלי']},
+      {word:'צדק', clues:['יש עליי סופה ענקית שנמשכת מאות שנים','גנימד, הירח הגדול ביותר במערכת השמש, מקיף אותי','אני כוכב הלכת החמישי מהשמש','אני גדול יותר מכל שאר כוכבי הלכת יחד','אני כוכב הלכת הגדול ביותר במערכת השמש']},
+      {word:'כוכב שביט', clues:['רבים מאיתנו מגיעים מקצה מערכת השמש, הרחק מעבר לנפטון','פעם ראו בי סימן מבשר רעות','כשאני מתקרב לשמש, הקרח שלי מתאדה','השביט של האלי הוא המפורסם ביותר מבינינו','יש לי זנב זוהר וארוך']},
+      {word:'כדור הארץ', clues:['אני כוכב הלכת הצפוף ביותר במערכת השמש','יש לי ירח אחד בלבד','כ-71% מפני השטח שלי מכוסים במים','אני כוכב הלכת השלישי מהשמש','אתם גרים עליי']},
+      {word:'נוגה', clues:['יום אחד אצלי ארוך יותר משנה אחת אצלי','אני מסתובב בכיוון הפוך לרוב כוכבי הלכת','אני כוכב הלכת החם ביותר, למרות שאינני הקרוב ביותר לשמש','קוראים לי גם "כוכב הבוקר" ו"כוכב הערב"','אני כוכב הלכת השני מהשמש, השכן של כדור הארץ']},
+    ]
+  };
+
+  let bank = load();
+  let order = [], pos = 0, shown = 0, revealed = false, awarded = false;
+  let teamCount = 3;
+  let teams = [{name:'קבוצה 1',score:0},{name:'קבוצה 2',score:0},{name:'קבוצה 3',score:0},{name:'קבוצה 4',score:0}];
+
+  function load(){
+    try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.items) && s.items.length) return s; } catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULT));
+  }
+  function save(){ try { localStorage.setItem(STORE, JSON.stringify(bank)); } catch(e){} }
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const shuffle = a => { for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+  const current = () => bank.items[order[pos]];
+  const worth = () => shown ? POINTS[shown-1] : 0;
+
+  function newGame(resetScores = true){
+    order = shuffle(bank.items.map((_,i) => i));
+    pos = 0; startConcept();
+    if (resetScores) teams.forEach(t => t.score = 0);
+    renderTeams();
+  }
+  function startConcept(){ shown = 1; revealed = false; awarded = false; render(); }
+
+  // ---------- לוח ----------
+  const board = document.getElementById('board');
+  function render(){
+    document.getElementById('topic').textContent = 'נושא השיעור: ' + bank.topic;
+    if (pos >= order.length) return renderFinal();
+    const c = current();
+    const clues = c.clues.map((txt, i) => {
+      const on = i < shown;
+      return `<li class="clue${on ? ' shown' : ''}"><span class="num">${i+1}</span><span>${on ? esc(txt) : 'רמז נסתר'}</span><span class="worth">${POINTS[i]} נק'</span></li>`;
+    }).join('');
+    const meter = POINTS.map((_,i) => `<i class="${i < shown ? 'on' : ''}"></i>`).join('');
+    board.innerHTML = `
+      <div class="status">
+        <span class="count">מושג ${pos+1} מתוך ${order.length}</span>
+        <span class="pts"><svg viewBox="0 0 24 24" fill="#ffb020"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>${revealed && !awarded ? 'התשובה נחשפה' : 'שווה עכשיו: ' + worth() + ' נקודות'}</span>
+      </div>
+      <div class="meter">${meter}</div>
+      <ul class="clues">${clues}</ul>
+      <div class="answer${revealed ? ' on' : ''}" id="answer"><small>התשובה היא</small>${esc(c.word)}</div>
+      <div class="actions">
+        <button class="btn primary" id="nextClue" type="button" ${shown >= 5 || revealed ? 'disabled' : ''}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          רמז הבא<span class="nx">${shown < 5 && !revealed ? ' (' + POINTS[shown] + ' נק\')' : ''}</span></button>
+        <button class="btn sun" id="revealBtn" type="button" ${revealed ? 'disabled' : ''}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+          חשוף תשובה</button>
+        <button class="btn" id="nextConcept" type="button">
+          ${pos + 1 >= order.length ? 'לסיכום המשחק' : 'למושג הבא'}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>`;
+    document.getElementById('nextClue').onclick = nextClue;
+    document.getElementById('revealBtn').onclick = () => reveal();
+    document.getElementById('nextConcept').onclick = nextConcept;
+    renderTeams();
+  }
+  function renderFinal(){
+    const active = teams.slice(0, teamCount);
+    const max = Math.max(...active.map(t => t.score));
+    const winners = active.filter(t => t.score === max);
+    board.innerHTML = `<div class="final">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ffb020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+      <h2>${max === 0 ? 'המשחק הסתיים' : (winners.length > 1 ? 'תיקו! ' : 'ניצחון ל') + winners.map(t => esc(t.name)).join(' ו')}</h2>
+      <p class="count">${max} נקודות</p>
+      <button class="btn primary" type="button" id="again">משחק חדש</button></div>`;
+    document.getElementById('again').onclick = () => newGame(true);
+    if (max > 0) confetti(220);
+    renderTeams();
+  }
+  function nextClue(){ if (pos >= order.length || revealed || shown >= 5) return; shown++; render(); }
+  function reveal(teamIdx){
+    if (pos >= order.length || revealed) return;
+    revealed = true;
+    if (teamIdx != null){ teams[teamIdx].score += worth(); awarded = true; }
+    render(); confetti(160);
+  }
+  function nextConcept(){ if (pos >= order.length) return; pos++; if (pos < order.length) startConcept(); else render(); }
+
+  // ---------- קבוצות ----------
+  const tc = document.getElementById('teamcount');
+  [2,3,4].forEach(n => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = n + ' קבוצות';
+    b.onclick = () => { teamCount = n; renderTeams(); };
+    tc.appendChild(b);
+  });
+  const teamsEl = document.getElementById('teams');
+  function renderTeams(){
+    [...tc.children].forEach((b,i) => b.classList.toggle('sel', i + 2 === teamCount));
+    const active = teams.slice(0, teamCount);
+    const max = Math.max(...active.map(t => t.score));
+    const canAward = pos < order.length && !revealed;
+    teamsEl.innerHTML = active.map((t,i) => `
+      <div class="team${max > 0 && t.score === max ? ' lead' : ''}" style="border-color:${COLORS[i]}">
+        <div class="team-top"><span class="dot" style="background:${COLORS[i]}"></span><input value="${esc(t.name)}" data-i="${i}" maxlength="20" aria-label="שם הקבוצה"></div>
+        <div class="score" style="color:${COLORS[i]}">${t.score}</div>
+        <div class="team-btns">
+          <button class="award" type="button" data-award="${i}" style="background:${COLORS[i]}" ${canAward ? '' : 'disabled'}>ניחשו! +${worth()}</button>
+          <button class="minus" type="button" data-minus="${i}" aria-label="הורדת 10 נקודות">-10</button>
+        </div>
+      </div>`).join('');
+  }
+  teamsEl.addEventListener('input', e => { if (e.target.dataset.i != null) teams[+e.target.dataset.i].name = e.target.value || ('קבוצה ' + (+e.target.dataset.i + 1)); });
+  teamsEl.addEventListener('change', () => renderTeams());
+  teamsEl.addEventListener('click', e => {
+    const a = e.target.closest('[data-award]'), m = e.target.closest('[data-minus]');
+    if (a) reveal(+a.dataset.award);
+    if (m){ const t = teams[+m.dataset.minus]; t.score = Math.max(0, t.score - 10); renderTeams(); }
+  });
+
+  document.getElementById('restartBtn').onclick = () => newGame(true);
+  window.addEventListener('keydown', e => {
+    if (document.getElementById('dlg').open || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.code === 'Space'){ e.preventDefault(); nextClue(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); reveal(); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); nextConcept(); }
+  });
+
+  // ---------- עריכה ----------
+  const dlg = document.getElementById('dlg');
+  const fClues = document.getElementById('fClues');
+  const hints = ['רמז 1 (הכי קשה, 50 נק\')','רמז 2 (40 נק\')','רמז 3 (30 נק\')','רמז 4 (20 נק\')','רמז 5 (הכי קל, 10 נק\')'];
+  fClues.innerHTML = hints.map((h,i) => `<label class="field"><span>${h}</span><input data-c="${i}" maxlength="120"></label>`).join('');
+  function renderList(){
+    document.getElementById('list').innerHTML = bank.items.map((it,i) => `
+      <li><b>${esc(it.word)}</b><small>${esc(it.clues[4])}</small>
+      <button class="icon-btn" type="button" data-del="${i}" aria-label="מחיקת המושג"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></li>`).join('');
+  }
+  document.getElementById('editBtn').onclick = () => {
+    document.getElementById('fTopic').value = bank.topic;
+    document.getElementById('fMsg').textContent = '';
+    renderList(); dlg.showModal();
+  };
+  document.getElementById('addBtn').onclick = () => {
+    const word = document.getElementById('fWord').value.trim();
+    const clues = [...fClues.querySelectorAll('input')].map(i => i.value.trim());
+    const msg = document.getElementById('fMsg');
+    if (!word) { msg.textContent = 'כתבו את המושג.'; return; }
+    if (clues.some(c => !c)) { msg.textContent = 'מלאו את כל חמשת הרמזים.'; return; }
+    bank.items.push({word, clues}); save();
+    document.getElementById('fWord').value = ''; fClues.querySelectorAll('input').forEach(i => i.value = '');
+    msg.textContent = ''; renderList();
+  };
+  document.getElementById('list').addEventListener('click', e => {
+    const d = e.target.closest('[data-del]'); if (!d) return;
+    if (bank.items.length <= 1) { document.getElementById('fMsg').textContent = 'צריך להשאיר לפחות מושג אחד.'; return; }
+    bank.items.splice(+d.dataset.del, 1); save(); renderList();
+  });
+  document.getElementById('resetBank').onclick = () => {
+    bank = JSON.parse(JSON.stringify(DEFAULT)); save();
+    document.getElementById('fTopic').value = bank.topic; renderList();
+  };
+  document.getElementById('closeDlg').onclick = () => dlg.close();
+  dlg.addEventListener('close', () => {
+    const t = document.getElementById('fTopic').value.trim();
+    if (t) bank.topic = t;
+    save(); newGame(false);
+  });
+
+  // ---------- קונפטי ----------
+  const fx = document.getElementById('fx'), g = fx.getContext('2d');
+  let parts = [], running = false;
+  function size(){ fx.width = innerWidth; fx.height = innerHeight; }
+  addEventListener('resize', size); size();
+  function confetti(n){
+    const cols = ['#2f6fed','#e5484d','#1fa971','#9b51e0','#ffb020'];
+    for (let i = 0; i < n; i++) parts.push({x: innerWidth/2 + (Math.random()-.5)*200, y: innerHeight*.45, vx:(Math.random()-.5)*16, vy:-Math.random()*14-4,
+      r: Math.random()*6+4, c: cols[i % cols.length], a: Math.random()*6, va:(Math.random()-.5)*.3, life: 1});
+    if (!running){ running = true; requestAnimationFrame(tick); }
+  }
+  function tick(){
+    g.clearRect(0,0,fx.width,fx.height);
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.vx *= .99; p.a += p.va; p.life -= .006;
+      g.save(); g.globalAlpha = Math.max(0, p.life); g.translate(p.x,p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); g.restore(); });
+    parts = parts.filter(p => p.life > 0 && p.y < fx.height + 20);
+    if (parts.length) requestAnimationFrame(tick); else { running = false; g.clearRect(0,0,fx.width,fx.height); }
+  }
+
+  newGame(true);
+})();
+</script>
+</body>
+</html>
