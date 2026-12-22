@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סימולטור חיסכון: קרן לדירה ראשונה</title>
+<link href="../fonts/heebo.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7f5;--card:#fff;--ink:#17322b;--muted:#5d7570;--line:#dfe8e4;
+  --principal:#2f6f8f;--interest:#e8a33d;--b:#8a4fbf;--accent:#1f7a5c;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Heebo',sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 16px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+header svg{flex:none}
+h1{font-size:clamp(1.35rem,4vw,1.9rem);margin:0;font-weight:800}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.98rem}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.field{margin-bottom:16px}
+.field label{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:.95rem;margin-bottom:6px;gap:8px}
+.field input[type=number]{width:110px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 8px;text-align:left;direction:ltr;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent);height:22px}
+.unit{color:var(--muted);font-weight:400;font-size:.85rem}
+.compare{border-top:1px dashed var(--line);padding-top:14px;margin-top:4px}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;margin-bottom:12px}
+.toggle input{width:20px;height:20px;accent-color:var(--b)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 16px;border-radius:10px;cursor:pointer}
+.btn:hover{background:#eef4f1}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:520px){.cards{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .k{font-size:.88rem;color:var(--muted)}
+.stat .v{font-size:1.5rem;font-weight:800;direction:ltr;text-align:right}
+.stat .v2{font-size:.9rem;color:var(--b);font-weight:700;direction:ltr;text-align:right;min-height:1.3em}
+.stat.final{border-top:4px solid var(--accent)}
+.stat.dep{border-top:4px solid var(--principal)}
+.stat.int{border-top:4px solid var(--interest)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.88rem;color:var(--muted);margin:4px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.chartbox{position:relative}
+svg.chart{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:#17322b;color:#fff;border-radius:10px;padding:8px 10px;font-size:.82rem;line-height:1.4;white-space:nowrap;opacity:0;transition:opacity .12s;transform:translate(50%,-100%)}
+.tip b{font-weight:700}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+      <rect width="52" height="52" rx="14" fill="#1f7a5c"/>
+      <path d="M14 26 26 16l12 10v12a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M22 40v-8h8v8" fill="none" stroke="#fff" stroke-width="2.6"/>
+    </svg>
+    <div>
+      <h1>הקרן לדירה ראשונה</h1>
+      <p class="sub">כמה יצטבר בחיסכון, ואיזה חלק ממנו הוא ריבית דריבית?</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="הגדרות">
+      <div class="field">
+        <label for="initN">הפקדה ראשונית <span><input type="number" id="initN" min="0" max="500000" step="1000"> <span class="unit">₪</span></span></label>
+        <input type="range" id="init" min="0" max="500000" step="1000">
+      </div>
+      <div class="field">
+        <label for="monthlyN">הפקדה חודשית <span><input type="number" id="monthlyN" min="0" max="20000" step="100"> <span class="unit">₪</span></span></label>
+        <input type="range" id="monthly" min="0" max="20000" step="100">
+      </div>
+      <div class="field">
+        <label for="rateN">תשואה שנתית משוערת <span><input type="number" id="rateN" min="0" max="15" step="0.5"> <span class="unit">%</span></span></label>
+        <input type="range" id="rate" min="0" max="15" step="0.5">
+      </div>
+      <div class="field">
+        <label for="yearsN">טווח החיסכון <span><input type="number" id="yearsN" min="1" max="40" step="1"> <span class="unit">שנים</span></span></label>
+        <input type="range" id="years" min="1" max="40" step="1">
+      </div>
+
+      <div class="compare">
+        <label class="toggle"><input type="checkbox" id="cmp"> השוואה למסלול תשואה שני</label>
+        <div class="field" id="rateBField">
+          <label for="rateBN">תשואה במסלול ב <span><input type="number" id="rateBN" min="0" max="15" step="0.5"> <span class="unit">%</span></span></label>
+          <input type="range" id="rateB" min="0" max="15" step="0.5" style="accent-color:var(--b)">
+        </div>
+      </div>
+
+      <button class="btn" id="reset" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        איפוס
+      </button>
+    </section>
+
+    <section>
+      <div class="cards">
+        <div class="stat final"><div class="k">הסכום בסוף התקופה</div><div class="v" id="sFinal"></div><div class="v2" id="sFinalB"></div></div>
+        <div class="stat dep"><div class="k">סך ההפקדות</div><div class="v" id="sDep"></div><div class="v2"></div></div>
+        <div class="stat int"><div class="k">הרווח מריבית</div><div class="v" id="sInt"></div><div class="v2" id="sIntB"></div></div>
+      </div>
+      <div class="card">
+        <div class="legend">
+          <span><i class="sw" style="background:var(--principal)"></i>הקרן (מה שהפקדתי)</span>
+          <span><i class="sw" style="background:var(--interest)"></i>ריבית מצטברת</span>
+          <span id="legB"><i class="sw" style="background:var(--b)"></i>סך הכול במסלול ב</span>
+        </div>
+        <div class="chartbox" id="chartbox">
+          <svg class="chart" id="chart" viewBox="0 0 640 348" role="img" aria-label="גרף צמיחת החיסכון משנה לשנה"></svg>
+          <div class="tip" id="tip"></div>
+        </div>
+        <p class="note">החישוב מניח ריבית שמצטברת מדי חודש, הפקדה בסוף כל חודש, בלי מסים ודמי ניהול. זו המחשה, לא ייעוץ.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const DEF={init:40000,monthly:1500,rate:5,years:15,rateB:8,cmp:false};
+const keys=['init','monthly','rate','years','rateB'];
+const $=id=>document.getElementById(id);
+const fmt=n=>'₪'+Math.round(n).toLocaleString('he-IL');
+const short=n=>n>=1e6?'₪'+(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?'₪'+Math.round(n/1e3)+'K':'₪'+Math.round(n);
+
+function setVal(k,v){$(k).value=v;$(k+'N').value=v}
+function load(){keys.forEach(k=>setVal(k,DEF[k]));$('cmp').checked=DEF.cmp}
+keys.forEach(k=>{
+  $(k).addEventListener('input',()=>{$(k+'N').value=$(k).value;render()});
+  $(k+'N').addEventListener('input',()=>{
+    let v=parseFloat($(k+'N').value);if(isNaN(v))return;
+    v=Math.min(+$(k).max,Math.max(+$(k).min,v));$(k).value=v;render()});
+  $(k+'N').addEventListener('change',()=>{$(k+'N').value=$(k).value});
+});
+$('cmp').addEventListener('change',render);
+$('reset').addEventListener('click',()=>{load();render()});
+
+function simulate(init,monthly,rate,years){
+  const r=rate/100/12;let bal=init,dep=init;const rows=[{y:0,bal,dep}];
+  for(let y=1;y<=years;y++){
+    for(let m=0;m<12;m++){bal=bal*(1+r)+monthly;dep+=monthly}
+    rows.push({y,bal,dep});
+  }
+  return rows;
+}
+
+function niceMax(v){
+  if(v<=0)return 1000;const p=Math.pow(10,Math.floor(Math.log10(v)));
+  for(const m of[1,1.5,2,2.5,3,4,5,6,8,10])if(m*p>=v)return m*p;return 10*p;
+}
+
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);parent&&parent.appendChild(e);return e}
+
+function render(){
+  const v={};keys.forEach(k=>v[k]=+$(k).value);
+  const cmp=$('cmp').checked;
+  $('rateBField').style.display=cmp?'':'none';
+  $('legB').style.display=cmp?'':'none';
+  const A=simulate(v.init,v.monthly,v.rate,v.years);
+  const B=cmp?simulate(v.init,v.monthly,v.rateB,v.years):null;
+  const last=A[A.length-1];
+  $('sFinal').textContent=fmt(last.bal);
+  $('sDep').textContent=fmt(last.dep);
+  $('sInt').textContent=fmt(last.bal-last.dep);
+  if(B){const lb=B[B.length-1];
+    $('sFinalB').textContent='מסלול ב: '+fmt(lb.bal);
+    $('sIntB').textContent='מסלול ב: '+fmt(lb.bal-lb.dep);
+  }else{$('sFinalB').textContent='';$('sIntB').textContent=''}
+
+  const svg=$('chart');svg.innerHTML='';
+  const W=640,H=348,L=14,R=70,T=14,Bm=42;
+  const pw=W-L-R,ph=H-T-Bm;
+  const maxV=niceMax(Math.max(last.bal,B?B[B.length-1].bal:0));
+  const n=A.length;const slot=pw/n;const bw=Math.max(3,Math.min(34,slot*.68));
+  // x runs right-to-left (RTL): year 0 on the right
+  const xOf=i=>L+pw-(i+.5)*slot;
+  const yOf=val=>T+ph-(val/maxV)*ph;
+  for(let g=0;g<=4;g++){
+    const val=maxV*g/4,y=yOf(val);
+    el('line',{x1:L,x2:L+pw,y1:y,y2:y,stroke:'#e6eeea','stroke-width':1},svg);
+    const t=el('text',{x:L+pw+14,y:y+4,'font-size':12,fill:'#5d7570','font-family':'Heebo,sans-serif'},svg);t.textContent=short(val);
+  }
+  const step=Math.ceil(n/12);
+  A.forEach((row,i)=>{
+    const x=xOf(i);
+    const yD=yOf(row.dep),yT=yOf(row.bal);
+    el('rect',{x:x-bw/2,y:yD,width:bw,height:T+ph-yD,fill:'#2f6f8f',rx:2},svg);
+    if(row.bal>row.dep)el('rect',{x:x-bw/2,y:yT,width:bw,height:yD-yT,fill:'#e8a33d',rx:2},svg);
+    if((n-1-i)%step===0){
+      const t=el('text',{x,y:H-20,'font-size':12,'text-anchor':'middle',fill:'#5d7570','font-family':'Heebo,sans-serif'},svg);t.textContent=row.y;
+    }
+  });
+  const yl=el('text',{x:L+pw/2,y:H-3,'font-size':11,'text-anchor':'middle',fill:'#8aa09a','font-family':'Heebo,sans-serif'},svg);yl.textContent='שנה';
+  if(B){
+    const pts=B.map((row,i)=>xOf(i)+','+yOf(row.bal)).join(' ');
+    el('polyline',{points:pts,fill:'none',stroke:'#8a4fbf','stroke-width':3,'stroke-linejoin':'round'},svg);
+    B.forEach((row,i)=>el('circle',{cx:xOf(i),cy:yOf(row.bal),r:n>25?2:3.5,fill:'#8a4fbf'},svg));
+  }
+  // hover zones
+  A.forEach((row,i)=>{
+    const z=el('rect',{x:xOf(i)-slot/2,y:T,width:slot,height:ph,fill:'transparent'},svg);
+    z.addEventListener('mouseenter',()=>showTip(i,row,B&&B[i]));
+    z.addEventListener('click',()=>showTip(i,row,B&&B[i]));
+    z.addEventListener('mouseleave',()=>$('tip').style.opacity=0);
+  });
+  function showTip(i,row,b){
+    const tip=$('tip');
+    tip.innerHTML='<b>שנה '+row.y+'</b><br>סך הכול: '+fmt(row.bal)+'<br>הפקדות: '+fmt(row.dep)+'<br>ריבית: '+fmt(row.bal-row.dep)+(b?'<br>מסלול ב: '+fmt(b.bal):'');
+    const box=$('chartbox').getBoundingClientRect(),sb=svg.getBoundingClientRect();
+    const sc=sb.width/W;
+    let left=xOf(i)*sc;left=Math.min(Math.max(left,90),sb.width-10);
+    tip.style.right='auto';tip.style.left=(left-tip.offsetWidth/2)+'px';
+    tip.style.transform='translateY(-100%)';
+    tip.style.top=(Math.max(yOf(Math.max(row.bal,b?b.bal:0)),T+70)*sc-6)+'px';
+    tip.style.left=Math.min(Math.max(0,left-tip.offsetWidth/2),sb.width-tip.offsetWidth)+'px';
+    tip.style.opacity=1;
+  }
+}
+load();render();
+</script>
+</body>
+</html>
