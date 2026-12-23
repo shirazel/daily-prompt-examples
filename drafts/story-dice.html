@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קוביות סיפור לכיתה</title>
+<link href="../fonts/heebo.css" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c2340;--muted:#59627f;--page:#e6eff8;--card:#fff;--line:#cfdaea;
+  --tray:#252d63;--tray2:#1b2150;--action:#ffc94d;--good:#167a5b;--s:132px;
+}
+*{box-sizing:border-box}
+html{overflow-x:hidden}
+body{margin:0;font-family:'Heebo',sans-serif;background:var(--page);color:var(--ink);line-height:1.5;overflow-x:hidden}
+button,textarea{font-family:inherit;font-size:1rem;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible{outline:3px solid #3f7bff;outline-offset:3px}
+svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 40px}
+h1{margin:0;font-size:2.1rem;font-weight:900;line-height:1.15}
+.sub{margin:6px 0 18px;color:var(--muted);font-size:1.08rem}
+
+.tray{background:linear-gradient(180deg,var(--tray),var(--tray2));border-radius:28px;padding:26px 18px 22px;box-shadow:inset 0 6px 18px rgba(0,0,0,.35)}
+.dice{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 38px}
+.slot{width:var(--s);display:flex;flex-direction:column;align-items:center;gap:20px}
+.cat{color:#fff;font-weight:700;font-size:1.05rem}
+.scene{width:var(--s);height:var(--s);perspective:760px}
+.tilt{width:100%;height:100%;transform-style:preserve-3d;transform:translateZ(calc(var(--s)*-.5)) rotateX(-13deg) rotateY(15deg)}
+.cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.2,.75,.25,1)}
+.face{position:absolute;inset:0;border-radius:16px;background:var(--c);border:2px solid var(--e);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);backface-visibility:hidden}
+.face svg{width:54%;height:54%}
+.face b{font-size:calc(var(--s)*.135);font-weight:800;line-height:1.1;text-align:center;padding:0 4px}
+.lock{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;width:100%;border-radius:12px;
+  background:transparent;color:#dfe5ff;border:1.5px solid #6a75b8;font-weight:600;padding:0 4px}
+.lock svg{width:20px;height:20px;flex:none}
+.lock:hover{background:rgba(255,255,255,.1)}
+.lock[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.slot.locked .scene{filter:drop-shadow(0 0 10px rgba(255,255,255,.75))}
+.rollrow{margin-top:24px;text-align:center}
+#roll{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 38px;border:0;border-radius:18px;
+  background:var(--action);font-size:1.3rem;font-weight:800;box-shadow:0 5px 0 #c98f12;transition:transform .1s,box-shadow .1s}
+#roll svg{width:28px;height:28px}
+#roll:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #c98f12}
+#roll:disabled{opacity:.6;cursor:default}
+#note{min-height:1.5em;margin:12px 0 0;color:#dfe5ff}
+
+.work{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;margin-top:18px;align-items:start}
+.card{background:var(--card);border-radius:22px;padding:18px;border:1px solid var(--line)}
+h2{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+.help{margin:0 0 12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--e);background:var(--c);font-weight:700}
+.chip svg{width:22px;height:22px}
+.chip.used{background:#fff}
+.chip .tick{color:var(--good);stroke-width:4.5}
+textarea{display:block;width:100%;min-height:270px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:8px 16px;
+  font-size:1.15rem;line-height:36px;background:repeating-linear-gradient(#fff 0 35px,#d9e4f3 35px 36px) 0 8px local}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+#count{margin-inline-end:auto;color:var(--muted)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600}
+.btn:hover{background:#f1f6fc}
+.btn.main{background:var(--tray);border-color:var(--tray);color:#fff}
+.btn.main:hover{background:#323c80}
+.mins{display:flex;gap:6px}
+.mins .btn{flex:1;padding:0 4px}
+.mins .btn[aria-pressed=true]{background:#dfe7ff;border-color:#4a5bc0}
+#clock{font-size:3.6rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;direction:ltr;line-height:1.3}
+.bar{height:10px;border-radius:9px;background:#e3eaf5;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:100%;background:#4a5bc0;border-radius:9px}
+.low #clock{color:#c22f3d}.low .bar i{background:#e0475a}
+.tbtns{display:flex;gap:8px}.tbtns .btn{flex:1}
+#tmsg{margin:10px 0 0;text-align:center;font-weight:700;min-height:1.5em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){:root{--s:116px}.dice{gap:22px 30px}.work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){
+  :root{--s:88px}h1{font-size:1.75rem}
+  .tray{padding:20px 10px}.dice{gap:20px 18px}.slot{gap:14px}
+  .face{border-radius:12px}.face b{font-size:.84rem}.lock{font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){.cube{transition:none}#roll{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>קוביות סיפור לכיתה</h1>
+  <p class="sub">מטילים חמש קוביות, מחברים את מה שיצא וכותבים סיפור.</p>
+
+  <section class="tray" aria-label="הקוביות">
+    <div class="dice" id="dice"></div>
+    <div class="rollrow">
+      <button id="roll"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="8"/><path d="M17 17h.01M31 17h.01M24 24h.01M17 31h.01M31 31h.01" stroke-width="6"/></svg><span>הטל קוביות</span></button>
+      <p id="note"></p>
+    </div>
+  </section>
+
+  <div class="work">
+    <section class="card">
+      <h2>הסיפור שלנו</h2>
+      <p class="help">לחיצה על מילה מוסיפה אותה לסיפור.</p>
+      <div class="chips" id="chips"></div>
+      <textarea id="story" aria-label="כתיבת הסיפור" placeholder="יום אחד..."></textarea>
+      <div class="foot">
+        <span id="count"></span>
+        <button class="btn" id="clear">ניקוי הדף</button>
+        <button class="btn main" id="copy">העתקת הסיפור</button>
+      </div>
+    </section>
+    <section class="card" id="timer">
+      <h2>אתגר זמן</h2>
+      <p class="help">לא חובה. בוחרים כמה דקות ומתחילים.</p>
+      <div class="mins" id="mins"></div>
+      <div id="clock" role="timer">2:00</div>
+      <div class="bar"><i id="fill"></i></div>
+      <div class="tbtns"><button class="btn main" id="go">התחלה</button><button class="btn" id="reset">איפוס</button></div>
+      <p id="tmsg" role="status"></p>
+    </section>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+</main>
+<script>
+const face=(m)=>'<circle cx="24" cy="24" r="18"/>'+m;
+const eyes='<path d="M17 20h.01M31 20h.01" stroke-width="5"/>';
+const DICE=[
+ {cat:'דמות',c:'#ff9a8d',e:'#e0705f',f:[
+  ['רובוט','<rect x="10" y="16" width="28" height="22" rx="5"/><path d="M24 16V8M19 32h10M5 24v7M43 24v7"/><path d="M18 25h.01M30 25h.01M24 7h.01" stroke-width="5"/>'],
+  ['מלכה','<path d="M7 15l8 9 9-15 9 15 8-9-4 23H11z"/><path d="M12 32h24"/>'],
+  ['חתול','<path d="M9 8l8 7h14l8-7v18c0 9-7 14-15 14S9 35 9 26z"/><path d="M18 24h.01M30 24h.01" stroke-width="5"/><path d="M22 30h4l-2 2zM24 32c-1 3-4 3-5 1M24 32c1 3 4 3 5 1M3 28l8 1M45 28l-8 1"/>'],
+  ['חייזר','<path d="M24 6c10 0 16 7 16 15 0 10-9 21-16 21S8 31 8 21C8 13 14 6 24 6z"/><path d="M14 20c5 0 7 3 7 7-5 0-7-3-7-7zM34 20c-5 0-7 3-7 7 5 0 7-3 7-7z" fill="currentColor"/><path d="M21 35h6"/>'],
+  ['בלש','<path d="M12 20l3-12c5 3 13 3 18 0l3 12M4 20c12 4 28 4 40 0"/><circle cx="16" cy="31" r="6"/><circle cx="32" cy="31" r="6"/><path d="M22 31h4M20 42h8"/>'],
+  ['רוח רפאים','<path d="M10 42V22a14 14 0 0128 0v20l-5-4-4 4-5-4-5 4-4-4z"/><path d="M19 21h.01M29 21h.01" stroke-width="5"/><circle cx="24" cy="29" r="2.5"/>']]},
+ {cat:'מקום',c:'#6fd6c3',e:'#3fae9a',f:[
+  ['יער','<path d="M16 6L5 32h22zM16 32v9M34 14l-8 18h17zM34 32v9M4 42h40"/>'],
+  ['טירה','<path d="M6 42V12h6v5h5v-5h6v9h2v-9h6v5h5v-5h6v30z"/><path d="M19 42v-8a5 5 0 0110 0v8"/>'],
+  ['אי בודד','<path d="M25 36c1-9 0-15-3-20M22 16c-5-5-12-4-15 1 6-2 10-1 15-1zM22 16c1-6 7-10 13-7-6 1-9 3-13 7zM22 16c6-2 13 1 14 8-4-5-8-7-14-8zM11 37c7-5 20-5 27 0M4 42c4-3 7 3 11 0s7 3 11 0 7 3 11 0 5 1 7 0"/>'],
+  ['חלל','<circle cx="24" cy="24" r="11"/><path d="M14 29C6 34 2 38 4 40c3 3 15-3 25-12S45 11 43 8c-2-2-7 1-12 5"/><path d="M9 10h.01M39 38h.01M14 5h.01" stroke-width="4"/>'],
+  ['ספרייה','<path d="M5 41h38M8 10h8v31H8zM16 15h7v26h-7zM26 13l7-2 8 28-7 2zM8 17h8M16 34h7"/>'],
+  ['הר געש','<path d="M4 42l14-23h12l14 23zM18 19l3 7 3-4 3 6 3-9M24 13V5M16 13l-4-5M32 13l4-5"/>']]},
+ {cat:'חפץ',c:'#ffd05c',e:'#dca428',f:[
+  ['מפתח','<circle cx="15" cy="16" r="9"/><path d="M21.500 22.500L41 42M34 35l5-5M29 30l4-4"/>'],
+  ['מפה','<path d="M5 11l12-4 14 4 12-4v30l-12 4-14-4-12 4zM17 7v30M31 11v30"/><path d="M22 20l5 5M27 20l-5 5"/>'],
+  ['שעון חול','<path d="M11 6h26M11 42h26M14 6c0 10 10 12 10 18S14 32 14 42M34 6c0 10-10 12-10 18s10 8 10 18"/><path d="M18 38c3-4 9-4 12 0z" fill="currentColor"/>'],
+  ['מטרייה','<path d="M4 25a20 18 0 0140 0c-4-4-9-4-13 0-4-4-10-4-14 0-4-4-9-4-13 0zM24 22v16a4 4 0 01-8 0M24 7V4"/>'],
+  ['מכתב','<rect x="5" y="11" width="38" height="27" rx="4"/><path d="M6 14l18 14 18-14"/>'],
+  ['פנס','<path d="M15 16h18v22H15zM12 38h24v4H12zM15 16l4-6h10l4 6M18 10a6 6 0 0112 0"/><path d="M24 21c4 5 4 11 0 11s-4-6 0-11z" fill="currentColor"/>']]},
+ {cat:'מה קרה',c:'#c3b0ff',e:'#9680e0',f:[
+  ['פרצה סופה','<path d="M14 29a9 9 0 010-18 12 12 0 0122 3 8 8 0 01-1 15"/><path d="M26 22l-7 11h9l-5 10"/>'],
+  ['משהו נעלם','<circle cx="24" cy="24" r="18" stroke-dasharray="5 6.300"/><path d="M19 20a5 5 0 119 3c-2 2-4 2-4 5"/><path d="M24 34h.01" stroke-width="4.500"/>'],
+  ['דלת נפתחה','<path d="M10 42V6h26v36M4 42h40M10 6l16 6v34L10 42"/><path d="M21 28h.01" stroke-width="5"/>'],
+  ['התגלה סוד','<rect x="9" y="21" width="30" height="21" rx="4"/><path d="M16 21v-6a8 8 0 0115-4M24 29v6"/>'],
+  ['נגמר הזמן','<circle cx="24" cy="26" r="15"/><path d="M24 17v9l6 4M6 14l8-7M42 14l-8-7M14 38l-4 5M34 38l4 5"/>'],
+  ['הכול התכווץ','<path d="M6 6l12 12M18 9v9H9M42 6L30 18M30 9v9h9M6 42l12-12M9 30h9v9M42 42L30 30M39 30h-9v9"/>']]},
+ {cat:'רגש',c:'#86c9ff',e:'#529fdd',f:[
+  ['שמחה',face(eyes+'<path d="M15 28c3 8 15 8 18 0z" fill="currentColor"/>')],
+  ['פחד',face('<circle cx="17" cy="20" r="3"/><circle cx="31" cy="20" r="3"/><path d="M14 33l3-3 4 3 3-3 3 3 4-3 3 3"/>')],
+  ['כעס',face('<path d="M13 16l8 4M35 16l-8 4M16 34c4-6 12-6 16 0"/><path d="M18 23h.01M30 23h.01" stroke-width="4.500"/>')],
+  ['הפתעה',face(eyes+'<ellipse cx="24" cy="32" rx="4" ry="5"/><path d="M14 13l4-1M34 13l-4-1"/>')],
+  ['אהבה','<path d="M24 41C10 31 5 24 5 17a10 10 0 0119-4 10 10 0 0119 4c0 7-5 14-19 24z"/>'],
+  ['עצב',face(eyes+'<path d="M17 34c3-5 11-5 14 0"/><path d="M33 25c3 4 2 6 0 6s-3-2 0-6z" fill="currentColor"/>')]]}
+];
+/* מיקום כל פאה, והסיבוב שמביא אותה לחזית */
+const PLACE=['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
+const SHOW=[[0,0],[0,-90],[0,180],[0,90],[-90,0],[90,0]];
+const OPEN='<path d="M15 22v-7a9 9 0 0117-4"/>',SHUT='<path d="M15 22v-7a9 9 0 0118 0v7"/>';
+const lockIcon=l=>`<svg viewBox="0 0 48 48" aria-hidden="true" stroke-width="4"><rect x="9" y="22" width="30" height="20" rx="4"/>${l?SHUT:OPEN}</svg>`;
+const svg=p=>`<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const KEY='story-dice-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const okFaces=Array.isArray(saved.faces)&&saved.faces.length===5&&saved.faces.every(n=>n>=0&&n<6);
+const state=DICE.map((d,i)=>({face:okFaces?saved.faces[i]:Math.floor(Math.random()*6),lock:!!(saved.locks&&saved.locks[i]),tx:0,ty:0}));
+let rolling=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({faces:state.map(s=>s.face),locks:state.map(s=>s.lock),story:$('story').value}))}catch(e){}}
+
+DICE.forEach((d,i)=>{
+  const el=document.createElement('div');el.className='slot';el.style.cssText=`--c:${d.c};--e:${d.e}`;
+  el.innerHTML=`<div class="cat">${d.cat}</div><div class="scene" role="img"><div class="tilt"><div class="cube">${
+    d.f.map((f,k)=>`<div class="face" style="transform:${PLACE[k]} translateZ(calc(var(--s)/2))">${svg(f[1])}<b>${f[0]}</b></div>`).join('')
+  }</div></div></div><button class="lock"></button>`;
+  $('dice').append(el);
+  const s=state[i];s.el=el;s.cube=el.querySelector('.cube');s.btn=el.querySelector('.lock');s.scene=el.querySelector('.scene');
+  s.cube.style.transitionDuration=(1.05+i*.16)+'s';
+  s.btn.onclick=()=>{if(rolling)return;s.lock=!s.lock;drawLocks();save()};
+  turn(s);
+});
+function turn(s){const[x,y]=SHOW[s.face];s.cube.style.transform=`rotateX(${s.tx*360+x}deg) rotateY(${s.ty*360+y}deg)`}
+function drawLocks(){
+  state.forEach((s,i)=>{
+    s.el.classList.toggle('locked',s.lock);s.btn.setAttribute('aria-pressed',s.lock);
+    s.btn.setAttribute('aria-label',`נעילת קוביית ${DICE[i].cat}`);
+    s.btn.innerHTML=lockIcon(s.lock)+(s.lock?'נעולה':'נעילה');
+  });
+  const n=state.filter(s=>s.lock).length;
+  $('roll').disabled=rolling||n===5;
+  $('note').textContent=n===5?'כל הקוביות נעולות. פותחים אחת כדי להטיל שוב.':n===1?'קובייה אחת נעולה ותישאר במקום.':n?`${n} קוביות נעולות ויישארו במקום.`:'רוצים לשמור קובייה? נועלים אותה ומטילים את השאר.';
+}
+const words=()=>state.map((s,i)=>DICE[i].f[s.face]);
+function drawChips(){
+  const t=$('story').value;
+  $('chips').innerHTML='';
+  words().forEach((f,i)=>{
+    const used=t.includes(f[0]),b=document.createElement('button');
+    b.className='chip'+(used?' used':'');b.style.cssText=`--c:${DICE[i].c};--e:${DICE[i].e}`;
+    b.innerHTML=(used?'<svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 26l10 10 20-24"/></svg>':svg(f[1]))+f[0]+(used?'<span class="sr">, כבר בסיפור</span>':'');
+    b.onclick=()=>insert(f[0]);$('chips').append(b);
+    state[i].scene.setAttribute('aria-label',`${DICE[i].cat}: ${f[0]}`);
+  });
+  const n=(t.trim().match(/\S+/g)||[]).length;
+  $('count').textContent=n===1?'מילה אחת':`${n} מילים`;
+}
+function insert(w){
+  const a=$('story'),p=a.selectionStart,q=a.selectionEnd,b=a.value.slice(0,p),c=a.value.slice(q);
+  const add=(b&&!/\s$/.test(b)?' ':'')+w+(/^\s/.test(c)?'':' ');
+  a.value=b+add+c;a.focus();a.selectionStart=a.selectionEnd=p+add.length;
+  drawChips();save();
+}
+$('roll').onclick=()=>{
+  if(rolling)return;rolling=true;
+  state.forEach((s,i)=>{if(s.lock)return;
+    s.face=Math.floor(Math.random()*6);s.tx+=1+i%2;s.ty+=2-i%2;turn(s)});
+  save();$('roll').disabled=true;state.forEach(s=>s.btn.disabled=true);
+  setTimeout(()=>{rolling=false;state.forEach(s=>s.btn.disabled=false);drawLocks();drawChips();
+    $('live').textContent='יצא: '+words().map(f=>f[0]).join(', ')},calm?50:1750);
+};
+
+$('story').value=typeof saved.story==='string'?saved.story:'';
+$('story').oninput=()=>{drawChips();save()};
+let clearT;
+function disarm(){clearTimeout(clearT);$('clear').dataset.sure='';$('clear').textContent='ניקוי הדף'}
+$('clear').onclick=()=>{
+  if($('clear').dataset.sure){disarm();$('story').value='';drawChips();save();return}
+  if(!$('story').value)return;
+  $('clear').dataset.sure='1';$('clear').textContent='למחוק הכול?';clearT=setTimeout(disarm,3000);
+};
+$('copy').onclick=async()=>{
+  const a=$('story');let ok=false;
+  if(!a.value.trim()){flash('אין עדיין סיפור');return}
+  try{await navigator.clipboard.writeText(a.value);ok=true}catch(e){a.select();try{ok=document.execCommand('copy')}catch(e){}}
+  flash(ok?'הסיפור הועתק':'ההעתקה לא הצליחה');
+};
+let flashT;function flash(m){clearTimeout(flashT);$('copy').textContent=m;$('live').textContent=m;flashT=setTimeout(()=>$('copy').textContent='העתקת הסיפור',1800)}
+
+/* טיימר */
+let mins=2,left=120000,end=0,tick=null,ac=null;
+[1,2,3].forEach(m=>{const b=document.createElement('button');b.className='btn';b.textContent=['דקה','2 דקות','3 דקות'][m-1];b.onclick=()=>{mins=m;resetT()};$('mins').append(b)});
+function drawT(){
+  const s=Math.ceil(left/1000);
+  $('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('fill').style.width=left/(mins*600)+'%';
+  $('timer').classList.toggle('low',s<=10);
+  $('go').textContent=tick?'השהיה':left<mins*60000&&left>0?'המשך':'התחלה';
+  [...$('mins').children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1===mins));
+}
+function stop(){clearInterval(tick);tick=null}
+function resetT(){stop();left=mins*60000;$('tmsg').textContent='';drawT()}
+$('reset').onclick=resetT;
+$('go').onclick=()=>{
+  if(tick){left=Math.max(0,end-Date.now());stop();drawT();return}
+  if(left<=0)left=mins*60000;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  $('tmsg').textContent='';end=Date.now()+left;
+  tick=setInterval(()=>{left=Math.max(0,end-Date.now());if(!left){stop();$('tmsg').textContent='הזמן נגמר. מקריאים את הסיפור!';chime()}drawT()},200);
+  drawT();
+};
+function chime(){if(!ac)return;[523,659,784].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;
+  o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.7);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.75)})}
+drawLocks();drawChips();drawT();
+</script>
+</body>
+</html>
